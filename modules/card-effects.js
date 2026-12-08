@@ -11,8 +11,12 @@ function v331Install() {
             let x = (yield* _c(choose, n, msg + ' ' + (result.length + 1) + '/' + count, (yield* _m(opts, "filter", t => { /*v125*/ return v125Dispatch((function* () { return (!(yield* _m(result, "some", y => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(same, y, t))); }).call(this)); }))); }).call(this)); })), required));
             if (!x) return null; (yield* _m(result, "push", x));
         } return result; }).apply(this, v125Args)); } const drawN = (n, k) => { /*v125*/ return v125Dispatch((function* () { (yield* _c(v3126DrawMany, n, k)); }).call(this)); };
-        const reveal = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, ids, label = 'Cartas reveladas') { if (n === 0)
-            (yield* _c(log, label + ': ' + (yield* _m((yield* _m(ids, "map", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, id)).name); }).call(this)); })), "join", ', ')))); }).apply(this, v125Args)); };
+        const reveal = _w(function* (viewer, ids, label = 'Cartas reveladas') {
+            if (viewer !== 0 || !ids.length) return;
+            const visible = Array.from(ids);
+            yield* _c(log, label + ': ' + visible.map(id => C(id).name).join(', '));
+            yield* revealCards(label, visible);
+        });
         const heal = (n, v) => { /*v125*/ return v125Dispatch((function* () { if (v > 0 && !duel.over) {
             let gained = (yield* _c(v331GainLP, (yield* _c(P, n)), v)); if (gained) (yield* _c(log, (yield* _c(who, n)) + ' recupera ' + gained + ' LP.'));
         } }).call(this)); };
@@ -6433,7 +6437,7 @@ function v331Install() {
         window.v377BattleTrapLock = n => { /*v125*/ return v125Dispatch((function* () { return (!!duel && duel.phase === 'battle' && (yield* _c(face, 1 - n, c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(['Pitch-Black Warwolf', 'Mirage Dragon'], "includes", c.name))); }).call(this)); })).length > 0); }).call(this)); };
         // Actual draw event distinguishes normal draw from all nested draws during Draw Phase.
         window.v377DrawEvent = (n, id, normal) => { /*v125*/ return v125Dispatch((function* () { if ((yield* _c(P, 1 - n)).v327Sight > 0 && 1 - n === 0)
-            (yield* _c(log, "Pikeru's Second Sight: " + (yield* _c(C, id)).name + ' revelada antes da compra.')); if (!normal)
+            yield* _c(reveal, 0, [id], "Pikeru's Second Sight"); if (!normal)
             for (let k of [0, 1]) for (let x of (yield* _c(P, k)).st)
                     if ((yield* _c(nm, x)) === 'Greed' && (yield* _c(v333TrapLive, k, x))) {
                         (x.v333Greed ??= [0, 0])[n]++;

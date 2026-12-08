@@ -100,7 +100,7 @@
  */
 /**
  * @typedef {Object} V125Request
- * @property {'pick'|'prompt'|'confirm'|'alert'|'roll'} type
+ * @property {'pick'|'prompt'|'confirm'|'roll'|'oppAction'|'trapToGrave'|'revealCards'} type
  * @property {any[]} args
  */
 /**
@@ -112,25 +112,27 @@
  */
 'use strict';
 // V3.125: cooperative dialog scheduler. A game action resumes only after a choice.
-// The legacy synchronous fallback is retained for non-cooperative native callbacks.
-const v125Native = { prompt: window.prompt?.bind(window), confirm: window.confirm?.bind(window), alert: window.alert?.bind(window) };
 const v125Req = Symbol('duel-dialog');
 let v125Capture = false, v125Stepping = 0, v125Active = null, v125Queue = [], v125DialogOpen = false;
 const v125WrappedCache = new WeakMap();
-function v125Wrapped(fn) { if (typeof fn !== 'function')
-    return false; if (v125WrappedCache.has(fn))
-    return v125WrappedCache.get(fn); let s = Function.prototype.toString.call(fn), i = s.indexOf('/*v125*/'); let b = i >= 0 && /^\s*(?:function(?:\s+[\w$]+)?\s*\([\s\S]*?\)|\([\s\S]*?\)\s*=>|[\w$]+\s*=>)\s*\{\s*$/.test(s.slice(0, i)); v125WrappedCache.set(fn, b); return b; }
+// Older effects omit the marker. Match the outer function's dispatch call only.
+const cooperativeHeader = /^\s*(?:function(?:\s+[\w$]+)?\s*\((?:[^(){}]|\{[^(){}]*\}|\([^(){}]*\))*\)|(?:\((?:[^(){}]|\{[^(){}]*\}|\([^(){}]*\))*\)|[\w$]+)\s*=>)\s*\{\s*(?:\/\*v125\*\/\s*)?return\s+v125Dispatch(?:Factory)?\s*\(/;
+function v125Wrapped(fn) {
+    if (typeof fn !== 'function') return false;
+    if (!v125WrappedCache.has(fn))
+        v125WrappedCache.set(fn, cooperativeHeader.test(Function.prototype.toString.call(fn)));
+    return v125WrappedCache.get(fn);
+}
 function v125IsRequest(x) { return !!x && x[v125Req] === true; }
 function v125Request(type, args) { return { [v125Req]: true, type, args }; }
 function v125Fallback(r) {
-    if (['oppAction','revealCards','alert'].includes(r.type)) {
-        if (document.getElementById('v125DialogRoot')) queuePresentation(r);
+    if (['oppAction', 'revealCards', 'roll'].includes(r.type)) {
+        queuePresentation(r);
         return;
-    } if (r?.type === 'trapToGrave') return; let { type, args } = r; if (type === 'pick') {
-    let [n, title, opts, optional] = args; let msg = title + '\n' + opts.map((t, i) => (i + 1) + '. ' + (t.hidden ? 'Carta baixada ' + (t.i + 1) : C(t.id)?.name || 'Carta')).join('\n'); let s = v125Native.prompt?.(msg, '1');
-    return s == null ? (optional ? null : opts[0]) : opts[Number(s) - 1] || (optional ? null : opts[0]);
-} if (type === 'roll' || type === 'oppAction')
-    return undefined; return v125Native[type]?.(...args); }
+    }
+    if (r.type === 'trapToGrave') return;
+    throw new Error('Escolha fora da ação de duelo: ' + r.type);
+}
 function* revealCards(title, ids) {
     yield v125Request('revealCards', [title, Array.from(ids)]);
 }
@@ -255,6 +257,16 @@ function createEffectBucket() { return { ordered: [], byCard: Object.create(null
 function applyPatchMark(markFn) {
   for (const c of cards.values()) markFn(c);
   registerNormalizer(markFn); }
+function duelNumberedOptions(text) {
+    // Keep commas in card names. A separator begins a new option only before an index.
+    const marker = /(?:^|\n|[;:/,]\s*)(\d+)\s*(?:[.=:]\s*|\s+(?=[A-Za-zÀ-ÿ]))/g;
+    const matches = [...text.matchAll(marker)];
+    if (!matches.length || matches.some((m, i) => Number(m[1]) !== i + 1)) return [];
+    return matches.map((m, i) => ({
+        value: m[1],
+        label: text.slice(m.index + m[0].length, matches[i + 1]?.index ?? text.length).split('\n')[0].trim()
+    }));
+}
 function v125Show(r, done) {
     if (r?.type === 'trapToGrave') { window.oppTrapToGrave(r.args[0], done); return; }
     if (r && r.type === 'oppAction') {
@@ -263,7 +275,7 @@ function v125Show(r, done) {
     }
     const root = document.getElementById('v125DialogRoot');
     if (!root) {
-        done(v125Fallback(r)); return; }
+        throw new Error('Painel de efeitos indisponível'); }
     v125DialogOpen = true; let { type, args } = r, box = document.createElement('div'); box.className = 'overlayModal v125Overlay'; let panel = document.createElement('section'); panel.className = 'modal v125Modal';
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.tabIndex = -1; box.append(panel); root.replaceChildren(box); let settled = false;
     const finish = v => { if (settled)
@@ -321,7 +333,7 @@ function v125Show(r, done) {
         button('Continuar', undefined, true, actions());
     } else {
         let text = String(args[0] ?? ''), def = String(args[1] ?? ''), parts = text.split('\n'), head = parts[0] || 'Decisão do duelo';
-        let numeric = [...text.matchAll(/(?:^|\n|[;:/]\s*)\s*(\d+)\s*[.=:]\s*([^\n;]+?)(?=\s*(?:\n|;|\s+\/\s+\d+\s*[.=:.]|$))/g)].map(x => ({ value: x[1], label: x[2].trim() }));
+        let numeric = duelNumberedOptions(text);
         let simple = text.match(/1\s*(?:=\s*)?(cara|ataque)\s*[;\/,:]\s*2\s*(?:=\s*)?(coroa|defesa)/i); if (simple) numeric = [{ value: '1', label: simple[1] }, { value: '2', label: simple[2] }];
         title(head.length > 125 ? 'Decisão do duelo' : head.split(/:\s*1\s*[= ]/)[0]);
         if (type === 'confirm') {
@@ -330,13 +342,6 @@ function v125Show(r, done) {
                 let g = grid(); card(g, source, false, C(source).name, () => { }); }
             let a = actions(); let coin = /OK\s*=\s*cara.*Cancelar\s*=\s*coroa/i.test(text), shuffle = /OK\s*=\s*embaralhar/i.test(text); button(coin ? 'Cara' : shuffle ? 'Seu Deck' : 'Sim / ativar', true, true, a);
             button(coin ? 'Coroa' : shuffle ? 'Deck adversário' : 'Não', false, false, a);
-        } else if (type === 'alert') {
-            el('p', text); let candidates = parts.slice(1).flatMap(x => x.split(', ')).map(cardName).filter(Boolean);
-            if (!candidates.length && text.includes(': ')) {
-                let ids = text.slice(text.indexOf(': ') + 2).split(', ').map(cardName); if (ids.every(Boolean)) candidates = ids; }
-            if (candidates.length) {
-                let g = grid(); for (let id of candidates) card(g, id, false, C(id).name, () => { }); }
-            button('Continuar', undefined, true, actions());
         } else {
             let multi = /vírgul|ordene|ordem das|separad[oa]s/i.test(text);
             if (numeric.length && multi) {
@@ -368,5 +373,8 @@ function v125Show(r, done) {
                 } }; setTimeout(() => { input.focus(); input.select(); }, 0); } } }
     hydrateArts(); panel.focus({ preventScroll: true }); }
 // Async-only file-import handler uses the same visual surface.
-function v125Async(type, args) { return new Promise(resolve => { if (!document.getElementById('v125DialogRoot'))
-    return resolve(v125Native[type]?.(...args)); v125Show(v125Request(type, args), resolve); }); }
+function v125Async(type, args) {
+    return new Promise(resolve => v125Deferred(() => v125Dispatch((function* () {
+        resolve(yield v125Request(type, args));
+    })()), []));
+}
