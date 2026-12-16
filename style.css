@@ -367,6 +367,38 @@ button,.card{touch-action:manipulation}
 .v125RevealGrid .card{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.oppCardPanel,.oppBackdrop,.oppCardVisual,.oppAuraRing{animation:none!important}}
 
-.revealedDeckTop { flex: none; text-align: center; }
-.revealedDeckTop small { display: block; margin-bottom: 2px; }
-.revealedDeckTop .card { width: clamp(46px, 6vw, 70px); height: auto; aspect-ratio: 59 / 86; margin: auto; }
+/* Atalhos da campanha e preparação de testes */
+.testLinks,.testLinks a,.testLinks button,.testRow{display:flex;align-items:center;gap:9px}
+.testLinks{margin-top:14px;flex-wrap:wrap}
+.testLinks button span{color:var(--cyan);font:700 14px monospace}
+.testLinks a{background:#123534;border:1px solid #306155;border-radius:7px;padding:9px 12px;color:#b7f2d4;font-weight:600;text-decoration:none;min-height:39px}
+.testLinks a:hover{border-color:#80dfb5}
+.testLinks a small{color:#9ad4bb}
+.testPicker{box-sizing:border-box;background:var(--panel);border:1px solid #38516c;color:var(--text);padding:0;width:min(960px,96vw);max-width:96vw;max-height:96vh;max-height:96dvh;border-radius:15px;box-shadow:0 24px 90px #0009;color-scheme:dark}
+.testPicker::backdrop{background:#050913cf;backdrop-filter:blur(4px)}
+.testBody{display:flex;flex-direction:column;gap:12px;padding:20px;height:min(790px,92vh);height:min(790px,92dvh);min-height:400px}
+.testBody h2{margin:3px 0 0}
+.testRow{justify-content:space-between;font-size:13px}
+.testRow>div:last-child,.testRow button{white-space:nowrap}
+.testBody small,.testBody [data-status],.testBody [data-page]{color:#b2c4d6;line-height:1.4}
+.testBody [data-count]{color:var(--cyan);font-weight:600}
+.testTools{display:grid;grid-template-columns:2fr 1.1fr 1fr 1.25fr;gap:8px}
+.testTools :is(input,select){width:100%;min-width:0;background:#0e1826;color:var(--text);border:1px solid #344b66;border-radius:7px;padding:10px;font-size:14px}
+.testPicker :focus-visible,.testLinks :focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.testGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:105px;align-content:start;padding:4px;background:#0d1623;border-radius:9px}
+.testGrid button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:10px 5px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.testGrid button span{width:100%}
+.testGrid .card{width:83px;height:121px;pointer-events:none}
+.testQueue{display:flex;gap:6px;overflow-x:auto;flex-shrink:0;max-width:100%;padding:3px}
+.testQueue:empty{display:none}
+.testQueue button{flex:none;font-size:12px;color:var(--cyan);padding:7px 10px}
+body:has(.testPicker[open]){overflow:hidden}
+@media(max-width:700px){
+ .testTools{grid-template-columns:1fr 1fr;gap:5px}
+ .testTools :is(input,select){font-size:13px;padding:8px 5px}
+ .testGrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}
+ .testBody{padding:12px;gap:8px}
+ .testRow{font-size:12px;gap:6px}
+ .testRow button{padding:8px 10px}
+ .testLinks a{min-height:42px}
+}

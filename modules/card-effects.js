@@ -11,12 +11,8 @@ function v331Install() {
             let x = (yield* _c(choose, n, msg + ' ' + (result.length + 1) + '/' + count, (yield* _m(opts, "filter", t => { /*v125*/ return v125Dispatch((function* () { return (!(yield* _m(result, "some", y => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(same, y, t))); }).call(this)); }))); }).call(this)); })), required));
             if (!x) return null; (yield* _m(result, "push", x));
         } return result; }).apply(this, v125Args)); } const drawN = (n, k) => { /*v125*/ return v125Dispatch((function* () { (yield* _c(v3126DrawMany, n, k)); }).call(this)); };
-        const reveal = _w(function* (viewer, ids, label = 'Cartas reveladas') {
-            if (viewer !== 0 || !ids.length) return;
-            const visible = Array.from(ids);
-            yield* _c(log, label + ': ' + visible.map(id => C(id).name).join(', '));
-            yield* revealCards(label, visible);
-        });
+        const reveal = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, ids, label = 'Cartas reveladas') { if (n === 0)
+            (yield* _c(log, label + ': ' + (yield* _m((yield* _m(ids, "map", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, id)).name); }).call(this)); })), "join", ', ')))); }).apply(this, v125Args)); };
         const heal = (n, v) => { /*v125*/ return v125Dispatch((function* () { if (v > 0 && !duel.over) {
             let gained = (yield* _c(v331GainLP, (yield* _c(P, n)), v)); if (gained) (yield* _c(log, (yield* _c(who, n)) + ' recupera ' + gained + ' LP.'));
         } }).call(this)); };
@@ -6437,7 +6433,7 @@ function v331Install() {
         window.v377BattleTrapLock = n => { /*v125*/ return v125Dispatch((function* () { return (!!duel && duel.phase === 'battle' && (yield* _c(face, 1 - n, c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(['Pitch-Black Warwolf', 'Mirage Dragon'], "includes", c.name))); }).call(this)); })).length > 0); }).call(this)); };
         // Actual draw event distinguishes normal draw from all nested draws during Draw Phase.
         window.v377DrawEvent = (n, id, normal) => { /*v125*/ return v125Dispatch((function* () { if ((yield* _c(P, 1 - n)).v327Sight > 0 && 1 - n === 0)
-            yield* _c(reveal, 0, [id], "Pikeru's Second Sight"); if (!normal)
+            (yield* _c(log, "Pikeru's Second Sight: " + (yield* _c(C, id)).name + ' revelada antes da compra.')); if (!normal)
             for (let k of [0, 1]) for (let x of (yield* _c(P, k)).st)
                     if ((yield* _c(nm, x)) === 'Greed' && (yield* _c(v333TrapLive, k, x))) {
                         (x.v333Greed ??= [0, 0])[n]++;
@@ -13434,7 +13430,7 @@ function v331Install() {
                     for (let uid of x.v362Links) {
                         let t = yield* v3130Call(v358OnField, uid);
                         if (t) {
-                            let m = P(t.n).field[t.i]; if (!m.down && (yield* v3130Call(v333TrapLive, n, x))) m.v369Negated = true; else if (m.v3132FossilOnly) delete m.v369Negated; } } } return r; });
+                            let m = P(t.n).field[t.i]; if (m.down) {x.v362Links=[]; if(m.v3132FossilOnly)delete m.v369Negated;continue;} if ((yield* v3130Call(v333TrapLive, n, x))) m.v369Negated = true; else if (m.v3132FossilOnly) delete m.v369Negated; } } } return r; });
         // When the continuous trap itself leaves the field, even by a non-destruction move.
         const v3132ZoneOld = window.v3128ZoneEvents;
         window.v3128ZoneEvents = v3130Wrap(function* (events) { let r = yield* v3130Call(v3132ZoneOld, events); for (let e of events)
@@ -13458,7 +13454,7 @@ function v331Install() {
             return v; return v - Math.max(0, P(n).lp - P(1 - n).lp); }), true);
         // Additional source-aware spell immunity on the common mutation paths; these stay partial until all legacy continuous effects are audited.
         const v3132SpellImmune = v3130Wrap(function* (n, m) { let src = duel?.v3121Source; if (!m || src?.c?.kind !== 'spell')
-            return false; if (hasParasite(n, m))
+            return false; if (protectedZombie(m) || poleTop(m) || hasParasite(n, m))
             return true; if ((yield* v3130Call(v3144AreaLive, m)) || (yield* v3130Call(v3145DustProtect, m, src.n)))
             return true; if (!(yield* v3130Call(v383Live, m)))
             return false; let cn = nm(m); if (['The Agent of Force - Mars', 'Horus the Black Flame Dragon LV6', 'Ultimate Insect LV1', "Guardian Kay'est"].includes(cn))
@@ -13655,7 +13651,8 @@ function v331Install() {
                 case 'Burning Land': return both.some(x => !x.down && C(x.id)?.race === 'Field');
                 case 'Malice Dispersion': return both.some(x => !x.down && C(x.id)?.kind === 'trap' && C(x.id)?.race === 'Continuous');
                 case 'Spell Shattering Arrow': return opp.some(x => !x.down && C(x.id)?.kind === 'spell');
-                default: return false; } });
+                default: return !!target && /destroy (?:it|that target|that card)/i.test(c.desc) ||
+                    both.length>0 && /destroy all (?:other )?(?:cards|spells? (?:and|or) traps?) on the field/i.test(c.desc); } });
         // The additional destruction is the resolving trap's effect, not the negated spell's.
         const v3135AnubisExtra = v3130Wrap(function* (n, k) {
             const c = [...cards.values()].find(c => c.name === v3135Anubis); if (!c || duel.over) return;
@@ -13669,7 +13666,7 @@ function v331Install() {
         window.v3135Report = { version: '3.135', completed: [], revised: [v3135Anubis] };
         // V3.136 — explicit review backlog; keep the already implemented gameplay of postponed cards.
         const v3136Priority = ['Blue-Eyes Shining Dragon', 'Dark Lucius LV6', 'Dark Magician of Chaos', 'Gladiator Beast Alexander', 'Horus the Black Flame Dragon LV6', 'Rainbow Dragon', 'Sangan', 'Splendid Venus', 'Ultimate Insect LV1', 'Witch of the Black Forest'];
-        const v3136Postponed = ['Ancient Lamp', 'Fossil Excavation', 'Judgment of Anubis', 'My Body as a Shield', 'Silent Magician LV8', 'Silent Swordsman LV5', 'Spirit Reaper', 'Strike Ninja', 'The Agent of Force - Mars', 'The Lady in Wight'];
+        const v3136Postponed = ['Ancient Lamp', 'Fossil Excavation', 'Judgment of Anubis', 'Spirit Reaper', 'Strike Ninja', 'The Agent of Force - Mars', 'The Lady in Wight'];
         for (const name of v3136Postponed) v3105DeferredNames.add(name);
         const v3136ReviewMark = c => { if (c && v3105DeferredNames.has(c.name))
             c.reviewDeferred = true; return c; };
@@ -13714,15 +13711,15 @@ function v331Install() {
         const v3137Done = [], v3137Revised = new Set(); const v3141UmiMonsters = new Set(['Cannonball Spear Shellfish', 'Torpedo Fish', 'Deepsea Warrior', 'The Legendary Fisherman']);
         // Names remain Umi even when the field spell's effects are negated. Maiden needs a live effect.
         const v3141Umi = () => !!duel && (duel.p.some(p => p.st.some(x => x && !x.down && ['Umi', 'A Legendary Ocean'].includes(nm(x)))) || (!duel.p.some(p => p.st.some(x => x && !x.down && C(x.id)?.race === 'Field')) && duel.p.some(p => p.field.some(m => nm(m) === 'Maiden of the Aqua' && v383Live(m)))));
-        const v3137ImmuneNames = new Set(['Horus the Black Flame Dragon LV6', 'Ultimate Insect LV1', 'Gladiator Beast Alexander', "Guardian Kay'est", ...v3141UmiMonsters]);
-        const v3137ImmuneLive = v3130Wrap(function* (m) { return (yield* v3130Call(v3144AreaLive, m)) || !!m && v3137ImmuneNames.has(nm(m)) && (!v3141UmiMonsters.has(nm(m)) || v3141Umi()) && (nm(m) !== 'Gladiator Beast Alexander' || m.v322Tagged === true) && (yield* v3130Call(v383Live, m)); });
+        const v3137ImmuneNames = new Set(['The Agent of Force - Mars', 'Horus the Black Flame Dragon LV6', 'Ultimate Insect LV1', 'Gladiator Beast Alexander', "Guardian Kay'est", ...v3141UmiMonsters]);
+        const v3137ImmuneLive = v3130Wrap(function* (m) { return protectedZombie(m) || poleTop(m) || (yield* v3130Call(v3144AreaLive, m)) || !!m && v3137ImmuneNames.has(nm(m)) && (!v3141UmiMonsters.has(nm(m)) || v3141Umi()) && (nm(m) !== 'Gladiator Beast Alexander' || m.v322Tagged === true) && (yield* v3130Call(v383Live, m)); });
         window.v3137ImmuneLive = v3137ImmuneLive; let v3137StatTarget = null; const v3137IgnoreSpellStat = () => !!v3137StatTarget; window.v3137IgnoreSpellStat = v3137IgnoreSpellStat;
         for (let reg of [attackValueEffects, defenseValueEffects]) registerEffect(reg, [], function* (m) { let old = v3137StatTarget; v3137StatTarget = (yield* v3130Call(v3137ImmuneLive, m)) ? m : null; try { return yield [m]; }
             finally {
                 v3137StatTarget = old;
             } });
         const v3137Active = aActive;
-        aActive = v3130Wrap(function* (n, name) { if (v3137StatTarget && P(n).st.some(x => x && !x.down && nm(x) === name && C(x.id)?.kind === 'spell'))
+        aActive = v3130Wrap(function* (n, name) { if (v3137StatTarget && name !== 'The Sanctuary in the Sky' && P(n).st.some(x => x && !x.down && nm(x) === name && C(x.id)?.kind === 'spell'))
             return false; return yield* v3130Call(v3137Active, n, name); });
         const v3137IsSpellMutation = m => !!duel?.v3121Source && duel.v3121Source.c?.kind === 'spell' && !duel.v310Tributing && !duel.v373SummonCost && maxBattleContext?.destroying !== m && (v3137ImmuneLive(m) || v3145DustProtect(m, duel.v3121Source.n));
         // Guard direct stat and position mutations in legacy spell resolvers while preserving nested monster/trap effects.
@@ -14068,7 +14065,7 @@ function v331Install() {
         registerEffect(targetsRebornEffects, [v3142HaDes], function* (...args) { let r = yield args; return r.filter(t => C(t.id)?.name !== v3142HaDes); });
         // Mystical Refpanel: supported player-only Normal Spells, explicit ruling-based allowlist.
         const v3142RefNames = new Set(['Pot of Greed', 'Mooyan Curry', 'Blue Medicine', 'Red Medicine', "Goblin's Secret Remedy", 'Soul of the Pure', 'Dian Keto the Cure Master', 'Sparks', 'Raimei', 'Hinotama', 'Final Flame', 'Ookazi']);
-        window.v3142Refpanel = v3130Wrap(function* (n, c) { if (!v3142RefNames.has(c.name) || !['drawsimple', 'pot', 'burn', 'meteor', 'heal'].includes(c.key) || c.autoGX || c.race !== 'Normal' || (yield* v3130Call(aSpellNegated, n)))
+        window.v3142Refpanel = v3130Wrap(function* (n, c) { if (!(v3142RefNames.has(c.name) || /^(?:Gain [0-9,]+ (?:LP|Life Points)|Inflict [0-9,]+ (?:points of )?damage to your opponent|Draw [0-9]+ cards?)[.!]?$/i.test(c.desc)) || !['drawsimple', 'pot', 'burn', 'meteor', 'heal'].includes(c.key) || c.autoGX || c.race !== 'Normal' || (yield* v3130Call(aSpellNegated, n)))
             return false; for (let k of [n, 1 - n]) {
             if ((yield* v3130Call(v352Ready, k, 'Mystical Refpanel')) < 0) continue;
             if (yield* v3130Call(v352Use, k, 'Mystical Refpanel')) {
@@ -14269,7 +14266,7 @@ function v331Install() {
         // The existing battle card projection respects negation of activated on-field effects, not later grave activations.
         const v3144BattleCard = window.v3138BattleCard; window.v3138BattleCard = (n, m) => v3144VeilActive(m) ? { ...C(m.id), name: '', key: '' } : v3144BattleCard?.(n, m);
         // Guard traps against their own unaffected monsters using the same resolution gateways as spell immunity.
-        const v3144TrapImmune = v3130Wrap(function* (m) { return !!m && !m.down && v3144TrapImmuneNames.has(nm(m)) && (yield* v3130Call(v383Live, m)); });
+        const v3144TrapImmune = v3130Wrap(function* (m) { return protectedZombie(m) || !!m && !m.down && v3144TrapImmuneNames.has(nm(m)) && (yield* v3130Call(v383Live, m)); });
         const v3144TrapMutation = m => !!m && duel?.v3121Source?.c?.kind === 'trap' && !duel.v310Tributing && maxBattleContext?.destroying !== m && v3144TrapImmune(m);
         for (let reg of [destroyEffects, maxMoveTargetEffects, maxBanishEffects])
             registerEffect(reg, [...v3144TrapImmuneNames], function* (...a) { let m = reg === destroyEffects ? P(a[0]).field[a[1]] : reg === maxBanishEffects ? (a[1] === 'field' ? P(a[0]).field[a[2]] : null) : a[0]?.z === 'field' ? obj(a[0]) : null; if (v3144TrapMutation(m))
@@ -14907,11 +14904,11 @@ function v331Install() {
             return ok ? name : null; });
         const reactTarget = v3130Wrap(function* (n, c, t) {
             if (!t || !c) return null; const m = t.z === 'field' ? (t.ref ?? obj(t)) : null;
-            if (m && nm(m) === reaper && v383Live(m)) {
+            if (m && [reaper,'Spirit Reaper'].includes(nm(m)) && v383Live(m)) {
                 const frame = v3146STSource?.c === c ? v3146STSource : v3146MonsterSource; if (frame) (frame.reapers ??= new Set()).add(m); }
             return m ? yield* v3130Call(monsterTargetChoice, n, c, t, m) : null; });
         const reaperCleanup = v3130Wrap(function* (frame) { for (const m of frame?.reapers || []) {
-            const k = ownerOf(m); if (k >= 0 && v383Live(m)) yield* v3130Call(destroy, k, P(k).field.indexOf(m));
+            const k = ownerOf(m); if (k >= 0 && !m.down && v383Live(m)) yield* v3130Call(destroy, k, P(k).field.indexOf(m));
         } }); for (const name of [reaper, joker, coel, fool, v399Snake]) v3129Done(name);
         // State shared by rule checks for effects on the field and cards arriving in the graveyard.
         const lightMirror = 'Light-Imprisoning Mirror', shadowMirror = 'Shadow-Imprisoning Mirror', angel = 'Angel O7', thunderKing = 'Thunder King Rai-Oh', anubis = 'The End of Anubis';
@@ -15113,7 +15110,7 @@ function v331Install() {
                     const pos = yield* v3130Call(summonPos, n, x); if (!pos) return; plan.push(...pos); }
                 yield* v3130Call(summonPlanned, n, plan);
             }) });
-        const fusionPool = (n, mode) => mode === 'super' ? [...items(n, 'field'), ...face(1 - n)] : mode === 'future' ? items(n, 'deck', body) : [...items(n, 'hand', body), ...items(n, 'field')];
+        const fusionPool = (n, mode) => mode === 'chain' ? chainPool(n) : mode === 'super' ? [...items(n, 'field'), ...face(1 - n)] : mode === 'future' ? items(n, 'deck', body) : [...items(n, 'hand', body), ...items(n, 'field')];
         const fusionChoices = (n, mode) => {
             if (aAny('Non-Fusion Area')) return []; const pool = fusionPool(n, mode);
             return ['hand', 'deck'].flatMap(z => items(n, z, c => c.kind === 'fusion' && !c.contactGX && !(mode === 'vehicle' && !c.name.includes('Vehicroid')) && !/must be special summoned with|must be special summoned by|must first be special summoned by/i.test(c.desc) && maxSummonAllowed(n, c.id))).filter(t => {
@@ -15663,13 +15660,13 @@ function v331Install() {
             countersDepth++; try { return yield* v3130Call(fn, ...args); }
             finally {
                 countersDepth--;
-                if (snapshot.some(([m, count]) => count > 0 && (ownerOf(m) < 0 || m.down || (m.v313A || 0) < count))) for (const x of watchers)
+                if (snapshot.some(([m, count]) => count > 0 && ((m.v313A || 0) < count))) for (const x of watchers)
                         if (duel.p.some(p => p.st.includes(x))) x.incubated = (x.incubated || 0) + 1; } });
-        for (const reg of [activateSpellEffects, maxIgniteEffects, nextIgniteEffects, flipEffectEffects]) registerEffect(reg, [incubator], function* (...args) { if (countersDepth || !duel?.p.some(p => p.st.some(x => nm(x) === incubator && !x.down)))
+        for (const reg of [activateSpellEffects, maxIgniteEffects, nextIgniteEffects, flipEffectEffects, gxEndEffects, beginTurnLegacyEffects, maxSummonedEffects, maxBattleAfterEffects]) registerEffect(reg, [incubator], function* (...args) { if (countersDepth || !duel?.p.some(p => p.st.some(x => nm(x) === incubator && !x.down)))
                 return yield args; const snapshots = all('field').map(t => [obj(t), obj(t).v313A || 0]); countersDepth++; try { return yield args; }
             finally {
                 countersDepth--;
-                if (snapshots.some(([m, count]) => count > 0 && (ownerOf(m) < 0 || m.down || (m.v313A || 0) < count))) for (const k of [0, 1])
+                if (snapshots.some(([m, count]) => count > 0 && ((m.v313A || 0) < count))) for (const k of [0, 1])
                         for (const x of v3128ST(k, incubator)) x.incubated = (x.incubated || 0) + 1;
             } });
         registerEffect(aActivateEffects, [incubator], v3130Wrap(function* (next, ...args) { return yield* v3130Call(monitorCounters, next, args); }));
@@ -15685,12 +15682,17 @@ function v331Install() {
                 const x = P(k).st[i]; if (yield* v3130Call(v3123TrapResponse, k, i)) return false; x.down = false; yield* v3130Call(v3122TrapEvent, k, x); }
             return true;
         } return false; }); const earlierSummon = window.v3147SummonWindow;
-        window.v3147SummonWindow = v3130Wrap(function* (n, m, special) { if (special && m && (yield* v3130Call(oppressionPay, n))) {
+        // Special summons placed directly by an unframed hand or contact procedure.
+        window.oppressionPlacement = (id,from) => (from==='hand'||from==='contact') &&
+            !v3146STSource && !v3146MonsterSource && !duel.v3121Source &&
+            duel.p.some(p=>p.st.some(x=>nm(x)===oppression));
+        
+        window.v3147SummonWindow = v3130Wrap(function* (n, m, special, onlyOppression=false) { if (special && m && !(v3146MonsterSource ?? v3146STSource)?.oppressionChecked && (yield* v3130Call(oppressionPay, n))) {
             const j = P(n).field.indexOf(m);
             if (j >= 0) {
                 P(n).field[j] = null; yield* v3130Call(gxCleanup, m.uid); if (!m.token) yield* v3130Call(window.v3118PushOrigin, m.controlFrom ?? n, m.id, 'summon'); }
             return true;
-        } return yield* v3130Call(earlierSummon, n, m, special); });
+        } return onlyOppression?false:yield* v3130Call(earlierSummon, n, m, special); });
         registerEffect(maxSummonAllowedEffects, [lightDark], function* (n, id) { if (C(id)?.name === lightDark)
             return false; return yield [n, id]; });
         registerEffect(destroyEffects, [lightDark], function* (n, i, ...rest) { const m = P(n).field[i], owner = m?.controlFrom ?? n, valid = nm(m) === lightDark && !duel.v310Tributing && !duel.v373SummonCost, old = valid ? P(owner).grave.filter(id => id === m.id).length : 0; const r = yield [n, i, ...rest]; if (valid && !P(n).field.includes(m) && P(owner).grave.filter(id => id === m.id).length > old) {
@@ -15703,11 +15705,18 @@ function v331Install() {
             if (!c || c.race === 'Counter' || c.name === amp) return null; const kind = body(c) ? 'monster' : c.kind;
             if (kind === 'monster' && info.t?.z === 'field') {
                 const m = obj(info.t); if (nm(m) === 'Chaos Command Magician' && v383Live(m) && v3144ChaosSingle(c, new Set([m]))) return { name: nm(m), destroy: false }; }
-            if (/special summon/i.test(info.clause || c.desc || '') && (yield* v3130Call(oppressionPay, n))) return { name: oppression, destroy: true };
+            const summons = /special summon/i.test(info.clause || c.desc || '') && !/cannot be special summoned[.]?$/i.test(info.clause || c.desc || '');
+            const frame = kind === 'monster' ? v3146MonsterSource : v3146STSource;
+            if (frame?.c?.id===c.id && frame.negationChecked) return null;
+            if (frame?.c?.id===c.id) frame.negationChecked=true;
             for (const k of [duel.turn, 1 - duel.turn]) {
                 const m = P(k).field.find(m => nm(m) === lightDark && v383Live(m) && attackValue(m) >= 500 && defenseValue(m) >= 500);
                 if (m) {
                     m.modAtk = (m.modAtk || 0) - 500; m.modDef = (m.modDef || 0) - 500; return { name: lightDark, destroy: false }; } }
+            if(summons) {
+                if (frame) frame.oppressionChecked=true;
+                if(yield* v3130Call(oppressionPay,n)) return {name:oppression,destroy:true};
+            }
             if (kind !== 'monster' && ruinsAt(1 - n, 3)) {
                 const cost = yield* v3130Call(v32Pick, 1 - n, ruins + ': enviar Besta Cristalina para negar?', face(1 - n, c => c.name.startsWith('Crystal Beast')), true);
                 if (cost) {
@@ -15794,8 +15803,8 @@ function v331Install() {
                     const q = yield* v3130Call(v32Pick, n, name + ': destruir carta', items(1 - n, 'field').concat(items(1 - n, 'st')), name === voltanis); if (!q) break; yield* v3130Call(q.z === 'st' ? destroyST : destroy, q.n, q.i); } } });
         for (const name of [voltanis, vandal]) v3129Done(name);
         const exchanged = n => { const x = P(n).exchange; return x?.round === duel.round && P(1 - n).field.includes(x.m) && !x.m.noTribute && !window.v3146TributeBlocked(x.m) ? x.m : null; };
-        v3129Add(soulExchange, { valid: n => duel.turn === n && duel.phase === 'main' && P(n).fought !== duel.round, targets: n => items(1 - n, 'field'), run: (n, [t]) => { P(n).exchange = { m: obj(t), round: duel.round }; P(n).skipExchangeBattle = duel.round; } });
-        registerEffect(battleEffects, [soulExchange], function* (n, i, j) { if (P(n).skipExchangeBattle === duel.round)
+        v3129Add(soulExchange, { valid: n => duel.turn === n && duel.phase === 'main' && P(n).fought !== duel.round, targets: n => items(1 - n, 'field',(c,m)=>!m.noTribute && !window.v3146TributeBlocked(m)), run: (n, [t]) => { if (!obj(t) || v3137ImmuneLive(obj(t))) return; P(n).exchange = { m: obj(t), round: duel.round }; P(n).skipExchangeBattle = duel.round; } });
+        registerEffect(battleEffects, [soulExchange], function* (n, i, j) { if (P(n).skipExchangeBattle === duel.round || P(n).chainRound === duel.round)
             return; if (duel.phase === 'battle' && P(n).field[i])
             P(n).fought = duel.round; return yield [n, i, j]; });
         window.exchangeCost = t => { const m = t && exchanged(t.n); if (!m)
@@ -15829,10 +15838,10 @@ function v331Install() {
         registerEffect(aActivateEffects, [v3145Goblin], v3130Wrap(function* (next, n, l, i, t) { const c = v3121Card(n, l, i); if (v3145DiscardST.has(c?.name) && v3145GoblinLive())
             return false; return yield* v3130Call(next, n, l, i, t); }));
         v3129Done(v3145Goblin); v3142RefNames.add('Meteor of Destruction'); v3129Add('Mystical Refpanel', { valid: () => false, run: () => { } }); const oldAllowed = window.v3147BattleAllowed;
-        window.v3147BattleAllowed = (n, m, t) => { const d = P(n).diffuse; if (d?.round === duel.round && (m !== d.m || t && d.seen.has(t)))
+        window.v3147BattleAllowed = (n, m, t) => { if(P(n).chainRound===duel.round || P(n).skipExchangeBattle===duel.round)return false; const d = P(n).diffuse; if (d?.round === duel.round && (m !== d.m || t && d.seen.has(t)))
             return false; return oldAllowed(n, m, t); };
         const reflectExtra = new Set(['Trade-In', 'Destiny Draw', 'Cards of Consonance', 'Solar Recharge', 'White Elephant’s Gift', 'White Elephant\'s Gift', 'Advance Draw', 'Pot of Avarice', 'Sacred Sword of Seven Stars', 'Allure of Darkness', 'Graceful Charity']);
-        const reflectDraw = (c) => reflectExtra.has(c?.name) && /draw\s+(?:2|two)\s+cards\s*[.!]?\s*$/i.test(c.desc || '');
+        const reflectDraw = (c) => c?.name==='Space Gift' || reflectExtra.has(c?.name) && /draw\s+(?:2|two)\s+cards\s*[.!]?\s*$/i.test(c.desc || '');
         const askDrawReflection = v3130Wrap(function* (n) { for (const k of [1 - n, n])
             if (v352Ready(k, 'Mystical Refpanel') >= 0 && (yield* v3130Call(v352Use, k, 'Mystical Refpanel')) && !aTrapNegated(named('Mystical Refpanel'), k)) return true; return false; });
         let reflectedDraw = null;
@@ -15846,11 +15855,362 @@ function v331Install() {
         const legacySpellNegation = aSpellNegated;
         aSpellNegated = v3130Wrap(function* (...args) { if (v3146STSource?.c?.name === amp)
             return false; return yield* v3130Call(legacySpellNegation, ...args); });
-        const ongoingReview = new Set([soulExchange, 'Mystical Refpanel', incubator, oppression, lightDark]);
-        registerEffect(nextStatusEffects, [...ongoingReview], function* (c) { if (ongoingReview.has(c?.name))
-            return 'partial'; return yield [c]; });
+        // V4.1. Transient state belongs to a duel or a physical card, never the catalogue.
+        const gate='Mirror Gate', pole='Pole Position', last='Last Turn', reverse='Reverse Trap',
+            chain='Chain Material', darkness='Trap of Darkness', arc='Arcana Call', panther='Neo-Spacian Dark Panther';
+        const protectedZombie=m=>!!m && !m.down && C(m.id)?.race==='Zombie' && nm(m)!=='The Lady in Wight'
+            && (window.v373Level?.(m)??C(m.id).level)<=3 && liveNamed('The Lady in Wight');
+        let ranking=false;
+        function strongest() {
+            if(ranking || !duel) return [];
+            ranking=true;
+            try {
+                const list=duel.p.flatMap(p=>p.field.filter(m=>m&&!m.down)).map(m=>[m,attackValue(m)]);
+                const high=Math.max(...list.map(x=>x[1]));
+                return list.filter(x=>x[1]===high).map(x=>x[0]);
+            } finally { ranking=false; }
+        }
+        const poleTop=m=>!!duel && !!m && !m.down && !ranking && duel.p.some(p=>p.st.some(x=>x&&!x.down&&nm(x)===pole))
+            && v3128AnyST(pole) && strongest().includes(m);
+        v3129Add(pole,{persist:true,run:()=>{}});
+        for(const reg of [destroySTEffects,maxMoveTargetEffects,maxBanishEffects]) registerEffect(reg,[pole],function*(...args){
+            const t=reg===destroySTEffects?{n:args[0],i:args[1],z:'st'}:reg===maxMoveTargetEffects?args[0]:{n:args[0],z:args[1],i:args[2]};
+            const x=t?.z==='st'&&obj(t);
+            if(!x||x.down||nm(x)!==pole||!v333TrapLive(t.n,x)||x.leavingPole)return yield args;
+            x.leavingPole=true;
+            try {
+                const r=yield args;
+                if(!P(t.n).st.includes(x)) yield* v3130Call(v3121Scope,t.n,C(x.id),v3130Wrap(function*(){
+                    for(const m of strongest()){
+                        const k=ownerOf(m);
+                        if(k>=0&&!v3144TrapImmune(m)) yield* v3130Call(destroy,k,P(k).field.indexOf(m));
+                    }
+                }));
+                return r;
+            } finally {delete x.leavingPole;}
+        });
+        v3129Add(reverse,{run:n=>{duel.reverseRound=duel.round;}});
+        for(const [reg,s] of [[attackValueEffects,'atk'],[defenseValueEffects,'def']]) registerEffect(reg,[reverse],function*(m){
+            const v=yield [m];
+            if(!duel||duel.reverseRound!==duel.round||!m||m.down||v3144TrapImmune(m))return v;
+            const c=C(m.id);
+            let base=m.v352Reduced?.[s]??c[s]??0;
+            if(s==='atk'){
+                if(m.halfBase||m.plusPermanentHalf)base=Math.floor(base/2);
+                if(m.v391Half)base=Math.floor(base/2);
+                if(m.v34Double||m.v362MagRound===duel.round)base*=2;
+            }else if(m.zeroDef)base=0;
+            const permanent=(s==='atk'?m.modAtk:m.modDef)||0;
+            const unclamped=v===0?Math.min(0,base+permanent):v;
+            return Math.max(0,2*base-unclamped);
+        });
+        // Alternative materials retain their zone and physical position until resolution.
+        v3129Add(chain,{valid:n=>P(n).fought!==duel.round,run:n=>{P(n).chainRound=duel.round;}});
+        const oldName41=window.v3103NameMatch;
+        window.v3103NameMatch=(c,name,z,m)=>z==='grave'&&c?.name==='The Lady in Wight'?name==='Skull Servant':oldName41(c,name,z,m);
+        const oldView41=window.v372View;
+        window.v372View=(c,z,m)=>{
+            const v=oldView41(c,z,m);
+            return z==='grave'&&v?.name==='The Lady in Wight'?{...v,name:'Skull Servant'}:v;
+        };
+        const chainPool=n=>aAny('Imperial Iron Wall')?[]:['field','hand','deck','grave'].flatMap(z=>
+            z==='grave'&&(graveLocked(n)||kycoo(n))?[]:items(n,z,(c,m)=>body(c)&&!m?.token));
+        for(const [name,baseRule] of Object.entries(v3103FusionSpells)){
+            const effect=names[name];
+            if(!effect?.targets||!effect.plan)continue;
+            const original={...effect},wide={...baseRule,zones:['hand','field','deck','grave'],banish:true};
+            const alternatives=(n,l,i)=>P(n).chainRound===duel.round?v3103FOpts(n,l,i,wide):[];
+            effect.targets=(n,l,i)=>{
+                const opts=original.targets(n,l,i);
+                return [...opts,...alternatives(n,l,i).filter(t=>!opts.some(x=>same(x,t)))];
+            };
+            effect.plan=v3130Wrap(function*(n,l,i,[t]){
+                if(alternatives(n,l,i).some(x=>same(x,t))&&(!original.targets(n,l,i).some(x=>same(x,t))||
+                    (yield* v3130Call(v32Yes,n,'Banir os materiais com Chain Material?')))){
+                    const plan=yield* v3130Call(v3103FPlan,n,l,i,t,wide);
+                    return plan?{...plan,chain:true}:null;
+                }
+                return yield* v3130Call(original.plan,n,l,i,[t]);
+            });
+            effect.run=v3130Wrap(function*(n,ts,plan,slot){
+                if(!plan?.chain)return yield* v3130Call(original.run,n,ts,plan,slot);
+                if(aSpellNegated(n))return;
+                const m=yield* v3130Call(v3103FRun,n,plan,wide,name);
+                if(m)m.chainEnd=duel.round;
+                if(plan.ts.some(t=>t.z==='deck'))P(n).deck=shuffle(P(n).deck);
+            });
+        }
+        window.chainFusionOptions=n=>fusionChoices(n,'chain').flatMap(t=>{
+            const mats=matchFusion(C(t.id),chainPool(n).filter(x=>!same(x,t)));
+            return mats?[{id:t.id,hi:t.z==='hand'?t.i:-1,kind:'fusion',chain:true,source:t,materials:mats.map(x=>({...x,loc:x.z}))}]:[];
+        });
+        const banishMaterials=v3130Wrap(function*(mats){
+            for(const t of mats)if(t.z==='field'?obj(t)?.id!==t.id:P(t.n)[t.z][t.i]!==t.id)return false;
+            return (yield* v3130Call(v362Banish,mats.slice().sort((a,b)=>a.z.localeCompare(b.z)||b.i-a.i)))===mats.length;
+        });
+        window.chainFusionResolve=v3130Wrap(function*(n,l,i,o){
+            const p=P(n),spell=l==='hand'?p.hand[i]:p.st[i]?.id;
+            if(!spell||p.chainRound!==duel.round||!o.chain)return false;
+            const mats=o.materials.map(x=>({...x,i:x.i-(x.z==='hand'&&l==='hand'&&x.i>i?1:0)}));
+            if(l==='hand')p.hand.splice(i,1);else p.st[i]=null;
+            p.grave.push(spell);
+            if(!(yield* v3130Call(banishMaterials,mats)))return false;
+            const j=p[o.source.z].indexOf(o.id);
+            if(j<0||free(p.field)<0)return false;
+            p[o.source.z].splice(j,1);
+            if(o.source.z==='deck'||mats.some(t=>t.z==='deck'))p.deck=shuffle(p.deck);
+            const m=yield* v3130Call(gxPut,n,o.id,'atk','fusion');
+            if(m)m.chainEnd=duel.round;
+            return !!m;
+        });
+        // Copied definitions are private to one monster. Its printed stats and type stay intact.
+        window.duelCopyCard=id=>duel?.copies?.get(id);
+        function clearCopy(m){
+            if(!m?.copyOriginal)return;
+            m.id=m.copyOriginal; delete m.copyOriginal;
+            for(const key of ['v37Coin','v362Coin','foolHeads']) {
+                if(m.copyCoin[key]===undefined) delete m[key]; else m[key]=m.copyCoin[key];
+            }
+            delete m.copyCoin;
+        }
+        function copyEffect(m,c,coin=false){
+            const own=C(m.id), key=-1000000001-(duel.copies?.size||0);
+            m.copyOriginal??=m.id;
+            m.copyCoin??={v37Coin:m.v37Coin,v362Coin:m.v362Coin,foolHeads:m.foolHeads};
+            const definition={...c,id:key,printedId:m.copyOriginal,atk:own.atk,def:own.def,attribute:own.attribute,race:own.race,level:own.level,kind:own.kind,type:own.type};
+            (duel.copies??=new Map()).set(key,definition); m.id=key;
+            if(coin){
+                const heads=m.v362Coin?m.v362Coin==='heads':m.foolHeads??(m.v37Coin>0);
+                m.v362Coin=heads?'heads':'tails';m.v37Coin=heads?1:-1;m.foolHeads=heads;
+            }
+        }
+        for(const reg of [destroyEffects,maxBanishEffects,maxMoveTargetEffects,gxCleanupEffects,aEnforceEffects]){
+            registerEffect(reg,[panther,arc],function*(...args){
+                if(!duel?.copies?.size)return yield args;
+                const r=yield args;
+                for(const p of duel.p){
+                    for(const m of p.field)if(m?.down)clearCopy(m);
+                    for(const zone of [p.grave,p.hand,p.deck,p.banished||[]])for(let j=0;j<zone.length;j++){
+                        const c=duel.copies.get(zone[j]);if(c)zone[j]=c.printedId;
+                    }
+                }
+                return r;
+            });
+        }
+        registerPart([panther],'ignite','v366');
+        registerEffect(maxIgnOptionsEffects,[panther],function*(n,m){
+            return duel.turn===n&&mainPhase()&&v383Live(m)&&m.pantherRound!==duel.round?face(1-n):[];
+        },true);
+        registerEffect(maxIgniteEffects,[panther],function*(n,i,choice){
+            const m=P(n).field[i],opts=maxIgnOptions(n,m);
+            const t=choice?opts.find(x=>same(x,choice)):yield* v3130Call(v32Pick,n,panther,opts,true);
+            if(!t||!obj(t)||obj(t).down||!v383Live(m))return false;
+            m.pantherRound=duel.round;
+            const target=obj(t),original=C(target.copyOriginal||target.id);
+            copyEffect(m,original);
+            if(nm(target)==='Spirit Reaper'&&v383Live(target))yield* v3130Call(destroy,t.n,t.i);
+            return true;
+        },true);
+        const isArc=c=>c.name.startsWith('Arcana Force ');
+        v3129Add(arc,{targets:n=>face(n,isArc),extra:()=>all('grave',isArc),
+            run:v3130Wrap(function*(n,[t],[g]){
+                if((yield* v3130Call(v362Banish,[g]))&&obj(t)&&!obj(t).down)copyEffect(obj(t),C(g.id),true);
+            })});
+        // Battle redirects use the current controllers for damage and the owners for cleanup.
+        const clash=v3130Wrap(function*(a,t,noDamage=false){
+            const k=ownerOf(a),j=ownerOf(t);
+            if(k<0||j<0)return;
+            const previous=maxBattleContext,wasDown=t.down;
+            maxBattleContext={n:k,a,t,calc:true};
+            try {
+                if(wasDown){window.v3101Reveal?.(t);t.down=false;}
+                const atk=attackValue(a),attacking=t.pos==='atk',diff=atk-(attacking?attackValue(t):defenseValue(t));
+                const victims=[];
+                if(diff>0||attacking&&diff===0&&atk>0)victims.push([t,a,j]);
+                if(attacking&&(diff<0||diff===0&&atk>0))victims.push([a,t,k]);
+                for(const [x,y,u] of victims){
+                    const idx=P(u).field.indexOf(x);
+                    if(idx>=0&&!P(u).waboku&&!maxIndestructible(x,y)&&C(x.id).key!=='marsh')yield* v3130Call(maxBattleDestroy,u,idx);
+                }
+                const loser=diff<0?k:j;
+                if(!noDamage&&!P(loser).waboku&&(diff<0||attacking&&diff>0))yield* v3130Call(damage,loser,Math.abs(diff));
+                if(wasDown&&!duel.over)yield* v3130Call(flipEffect,j,t);
+            }finally{maxBattleContext=previous;}
+        });
+        window.lampRedirect=v3130Wrap(function*(n,a,t){
+            if(nm(t)!=='Ancient Lamp'||!v383Live(t))return false;
+            const opts=items(n,'field',(c,m)=>m!==a);
+            if(!opts.length)return false;
+            const choice=yield* v3130Call(v32Pick,1-n,'Ancient Lamp · redirecionar ataque?',opts,true);
+            if(!choice||!obj(choice))return false;
+            yield* v3130Call(clash,a,obj(choice));delete a.maxBattleAtk;delete t.maxBattleAtk;
+            return true;
+        });
+        v3129Add(gate,{valid:()=>false,run:()=>{}});
+        const redirectBeforeGate=window.v3142BattleRedirect;
+        window.v3142BattleRedirect=v3130Wrap(function*(n,i,j){
+            const k=1-n,a=P(n).field[i],t=P(k).field[j];
+            if(k===0 && v352Ready(k,reverse)>=0 && (yield* v3130Call(v352Use,k,reverse)) && !aTrapNegated(named(reverse),k))
+                duel.reverseRound=duel.round;
+            if(t&&!t.down&&hero(C(t.id))&&v352Ready(k,gate)>=0&&!v3144TrapImmune(a)&&!v3144TrapImmune(t)
+                &&!window.v3104ControlImmune(a)&&!window.v3104ControlImmune(t)&&(yield* v3130Call(v352Use,k,gate))&&!aTrapNegated(named(gate),k)){
+                if(P(n).field[i]!==a||P(k).field[j]!==t)return {stop:true};
+                (duel.gatePairs??=[]).push({a,t,i,j,n,k,origA:a.controlFrom,origT:t.controlFrom});
+                P(n).field[i]=t;P(k).field[j]=a;a.controlFrom??=n;t.controlFrom??=k;
+                yield* v3130Call(clash,a,t);return {stop:true};
+            }
+            return yield* v3130Call(redirectBeforeGate,n,i,j);
+        });
+        const lastChoices=n=>items(n,'deck',c=>c.kind==='monster'&&!c.restricted&&maxSummonAllowed(n,c.id));
+        const canLast=n=>duel.turn!==n&&P(n).lp<=1000&&P(n).field.some(Boolean)&&!duel.lastTurn;
+        const lastRun=v3130Wrap(function*(n,[t]){
+            const kept=obj(t),k=1-n;
+            if(!kept)return;
+            duel.lastTurn=true;
+            for(const u of [n,k]){
+                for(const x of items(u,'field'))if(obj(x)&&obj(x)!==kept)yield* v3130Call(sendField,x);
+                for(const x of items(u,'st')){
+                    if(!obj(x))continue;
+                    P(u).st[x.i]=null;yield* v3130Call(window.v3118PushOrigin,u,x.id,'st');
+                }
+                yield* v3130Call(move,items(u,'hand'),'grave');
+            }
+            const opts=lastChoices(k);
+            if(!opts.length)return;
+            const pick=yield* v3130Call(v32Pick,k,last+' · invocar para a batalha',opts);
+            if(!pick)return;
+            const [m]=yield* v3130Call(summonPlanned,k,[{...pick,pos:'atk'}]);
+            P(k).deck=shuffle(P(k).deck);
+            if(m&&P(k).field.includes(m)&&P(n).field.includes(kept)){
+                m.attacked=true;m.attacks=1;
+                yield* v3130Call(clash,m,kept,true);
+            }
+        });
+        v3129Add(last,{valid:canLast,targets:n=>items(n,'field'),run:lastRun});
+        registerEffect(beginTurnLegacyEffects,[last,chain,reverse],function*(n){
+            const r=yield [n],k=1-n;
+            if(!duel.over&&canLast(k)&&v352Ready(k,last)>=0){
+                const t=yield* v3130Call(v32Pick,k,last+' · escolher monstro para o duelo final?',items(k,'field'),true);
+                if(t&&(yield* v3130Call(v352Use,k,last))&&!aTrapNegated(named(last),k))yield* v3130Call(lastRun,k,[t]);
+            }
+            return r;
+        });
+        registerEffect(gxEndEffects,[gate,chain,last,arc,panther,reverse],function*(n){
+            const r=yield [n];
+            for(const {a,t,n:u,k,origA,origT} of duel.gatePairs||[]){
+                const i=P(k).field.indexOf(a),j=P(u).field.indexOf(t);
+                if(i>=0)P(k).field[i]=null;
+                if(j>=0)P(u).field[j]=null;
+                for(const [m,side,idx,origin] of [[a,u,i,origA],[t,k,j,origT]])if(idx>=0){
+                    const slot=free(P(side).field);m.controlFrom=origin;
+                    if(slot>=0)P(side).field[slot]=m;else yield* v3130Call(window.v3118PushOrigin,origin??side,m.id,'field');
+                }
+            }
+            delete duel.gatePairs;
+            for(const k of [0,1])for(const m of P(k).field.slice())if(m){
+                clearCopy(m);
+                if(m.chainEnd===duel.round&&P(k).field.includes(m)){
+                    delete m.chainEnd;yield* v3130Call(destroy,k,P(k).field.indexOf(m));
+                }
+            }
+            delete duel.reverseRound;
+            for(const p of duel.p)delete p.chainRound;
+            if(duel.lastTurn&&!duel.over){
+                const survivors=[0,1].filter(k=>P(k).field.some(Boolean));
+                yield* v3130Call(finish,survivors.length===1?survivors[0]:-1,last);
+            }
+            return r;
+        });
+        const canCopyTrap=n=>P(n).lp<=3000&&P(n).lp>1000&&!graveLocked(n);
+        const normalTraps=n=>items(n,'grave',c=>c.kind==='trap'&&c.race==='Normal'&&c.name!==darkness);
+        const copyRule=c=>{
+            if(names[c.name])return names[c.name];
+            if(c.key==='drawtrap')return {run:n=>v3126DrawMany(n,c.amount||1)};
+            if(c.key==='bouncegx')return {targets:()=>all('field'),run:(n,[t])=>maxMoveTarget(t,'bounce')};
+            if(!c.autoGX||c.autoGX[0]==='v331')return null;
+            return {valid:(n,l,i)=>aCanBase(n,c,l,i),
+                plan:v3130Wrap(function*(n,l,i){
+                    const opts=aTargets(n,c,l,i);
+                    return opts.length?yield* v3130Call(v32Pick,n,c.name,opts,true):{};
+                }),
+                run:(n,ts,data,i)=>aActivateBase(n,'st',i,data?.z?data:null,c)};
+        };
+        const copyTargets=(n,l,i)=>normalTraps(n).filter(t=>{
+            const d=copyRule(C(t.id));
+            if(!d||d.persist||!d.run)return false;
+            return (!d.valid||d.valid(n,l,i))&&(!d.targets||d.targets(n,l,i).length>=count(d,n))&&(!d.extra||d.extra(n).length>=(d.extraCount||1));
+        });
+        v3129Add(darkness,{valid:canCopyTrap,targets:copyTargets,
+            plan:v3130Wrap(function*(n,l,i,[g]){
+                const c=C(g.id),d=copyRule(c);
+                const ts=d.targets?yield* v3130Call(select,n,c.name,d.targets(n,l,i),count(d,n)):[];
+                if(!ts)return null;
+                let data=d.prepare?.(n,l,i);
+                if(d.plan)data=yield* v3130Call(d.plan,n,l,i,ts);
+                if(d.extra)data=yield* v3130Call(select,n,c.name,d.extra(n),d.extraCount||1);
+                if(data===null)return null;
+                return {d,ts,data,ref:v3106Ref(P(n).grave,g.i)};
+            }),before:n=>v332Pay(n,1000),
+            run:v3130Wrap(function*(n,[g],plan,i){
+                yield* v3130Call(plan.d.run,n,plan.ts,plan.data,i);
+                const t=v3106Locate(n,'grave',plan.ref);
+                if(t)yield* v3130Call(v362Banish,[t]);
+            })});
+        registerEffect(triggerTrapEffects,[darkness],function*(n,key){
+            const r=yield [n,key];
+            if(r||!canCopyTrap(n)||v352Ready(n,darkness)<0)return r;
+            const t=normalTraps(n).find(x=>C(x.id).key===key);
+            if(!t||!(yield* v3130Call(v352Use,n,darkness)))return false;
+            if(!(yield* v3130Call(v332Pay,n,1000))||aTrapNegated(named(darkness),n))return false;
+            return (yield* v3130Call(v362Banish,[t]))===1;
+        });
+        // Additional quick windows for mass destruction and attack declarations.
+        const evadeNinja=v3130Wrap(function*(k){
+            for(const m of P(k).field.slice()){
+                if(nm(m)!==v3132Ninja||!v3132NinjaCan(k,m))continue;
+                if(yield* v3130Call(v32Yes,k,v3132Ninja+' · banir até o fim do turno?'))
+                    yield* v3130Call(v370NinjaUse,k,m);
+            }
+        });
+        registerEffect(activateSpellEffects,[v3132Ninja],function*(n,l,i,t){
+            const c=v3121Card(n,l,i);
+            if(c && /destroy all (?:face-up |attack position |defense position )?monsters/i.test(c.desc) && v361SpellSourceOK(n,c,l,i,t))
+            {
+                const before=P(1-n).v370Ninja;
+                yield* v3130Call(evadeNinja,1-n);
+                if(before!==P(1-n).v370Ninja&&!v361SpellSourceOK(n,c,l,i,t)){
+                    yield* v3130Call(v3122SendActivation,n,l,i,c);return true;
+                }
+            }
+            return yield [n,l,i,t];
+        });
+        registerEffect(battleEffects,[v3132Ninja],function*(n,i,j){
+            const target=P(1-n).field[j];
+            if(nm(target)===v3132Ninja && !target.down && duel.phase==='battle'){
+                yield* v3130Call(evadeNinja,1-n);
+                if(P(1-n).field[j]!==target)return;
+            }
+            return yield [n,i,j];
+        });
+        // A surviving link ends when the revived monster leaves without being destroyed.
+        for(const reg of [maxBanishEffects,maxMoveTargetEffects])registerEffect(reg,[v3132Fossil],function*(...args){
+            const t=reg===maxBanishEffects?{n:args[0],z:args[1],i:args[2]}:args[0];
+            const m=t?.z==='field'?obj(t):null,r=yield args;
+            if(m&&ownerOf(m)<0)for(const p of duel.p)for(const x of p.st)
+                if(nm(x)===v3132Fossil&&x.v362Links?.includes(m.uid))x.v362Links=[];
+            return r;
+        });
+        const reviewed=new Set([...v3142Deferred,...v3136Postponed.filter(name=>!v3105RemovedNames.has(name)),soulExchange,'Mystical Refpanel',incubator,oppression,lightDark]);
+        for(const name of reviewed){v3105DeferredNames.delete(name);v3129Done(name);}
+        const markReviewed=c=>{
+            if(reviewed.has(c?.name)){delete c.reviewDeferred;v3106Mark(c);}
+            return c;
+        };
+        registerNormalizer(markReviewed);
+        for(const c of cards.values())markReviewed(c);
+
         window.v3146EquipOff = v3146EquipOff; for (let c of cards.values()) v3106Mark(c); registerNormalizer(v3106Mark); const v3136Counts = [...cards.values()].reduce((a, c) => (a[nextStatus(c)] = (a[nextStatus(c)] || 0) + 1, a), {});
-        dbStatus = 'V3.149 · ' + cards.size.toLocaleString('pt-BR') + ' cartas · ' + v3136Counts.effect + ' programadas · ' + (v3136Counts.partial || 0) + ' parciais · ' + (v3136Counts.pending || 0) + ' pendentes · ' + v3136Counts.future + ' implementação futura';
+        dbStatus = 'V4.1 · ' + cards.size.toLocaleString('pt-BR') + ' cartas · ' + v3136Counts.effect + ' programadas · ' + (v3136Counts.partial || 0) + ' parciais · ' + (v3136Counts.pending || 0) + ' pendentes · ' + v3136Counts.future + ' implementação futura';
     }).call(this)); }
 
 // ============================================================================
