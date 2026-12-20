@@ -17,11 +17,12 @@ function v3148Install() {
         const owner = sel.loc === 'own' ? 0 : 1;
         const m = duel.p?.[owner]?.field?.[sel.i];
         if (!m) return '';
+        if(m.down && m.pos==='atk') return '<div class="posStatusBadge faceDown">Ataque · Virada para baixo</div>';
         if (m.down) {
             const hint = owner === 0
                 ? (m.round === duel.round
                     ? 'Baixado neste turno em Defesa virada para baixo. Pode ser virado no próximo turno ou ao ser atacado.'
-                    : 'Em Defesa virada para baixo. Use "Invocação-Virar (Ataque)" ou "Virar em Defesa (Virada p/ cima)".')
+                    : 'Em Defesa virada para baixo. Toque na espada ou no escudo para revelar.')
                 : 'Monstro do adversário em Defesa virada para baixo.';
             return `<div class="posStatusBadge faceDown"><span class="posDot"></span><span>Em Defesa · Virada para baixo</span></div><small class="posStatusHint">${escHtml(hint)}</small>`;
         }
@@ -152,14 +153,9 @@ function v3148Install() {
         }
         return filtered.map(e => {
             const whoLabel = e.actor === 'opp' ? 'ADV' : e.actor === 'player' ? 'VOCÊ' : 'DUELO';
-            const clickable = e.cardId ? `onclick="inspect(${e.cardId})" title="Clique para ver detalhes da carta em PT-BR"` : '';
+            const clickable = e.cardId && !e.hidden ? `onclick="inspect(${e.cardId})" title="Clique para ver detalhes da carta em PT-BR"` : '';
             const cls = `logItem ${escHtml(e.actor)}${e.cardId ? ' clickable' : ''}`;
-            const thumbHTML = e.cardId
-                ? `<div class="logThumb">${cardHTML(e.cardId)}</div>`
-                : (e.hidden || e.kind === 'set')
-                    ? `<div class="logThumb">${cardHTML(0, { back: true })}</div>`
-                    : '';
-            return `<div class="${cls}" ${clickable}>${thumbHTML}<div class="logBody"><div class="logItemMeta"><span class="logWho ${escHtml(e.actor)}">T${e.round} · ${whoLabel}</span>${e.tag ? `<span class="logTag">${escHtml(e.tag)}</span>` : ''}</div><div class="logItemText">${escHtml(e.text)}</div></div></div>`;
+            return `<div class="${cls}" ${clickable}><span class="eventOrb">${boardIcon(boardKind(e))}</span><div class="logBody"><div class="logItemMeta"><span class="logWho ${escHtml(e.actor)}">T${e.round} · ${whoLabel}</span>${e.tag ? `<span class="logTag">${escHtml(e.tag)}</span>` : ''}</div><div class="logItemText">${escHtml(e.text)}</div></div></div>`;
         }).join('');
     };
 }

@@ -2,35 +2,8 @@
 // V3.147: Opponent Action Showcase, Card Cut-In, Board Animations & Visual Feed
 // ============================================================================
 function oppAnimInstall() {
-    const STORAGE_KEY = 'dc_opp_anim_speed_v1';
-    const SPEEDS = [
-        { id: 'normal', label: 'Anim: Normal', ms: 2600, cls: '' },
-        { id: 'slow',   label: 'Anim: Lento',  ms: 4200, cls: '' },
-        { id: 'fast',   label: 'Anim: Rápido', ms: 1200, cls: '' },
-        { id: 'manual', label: 'Anim: Manual', ms: 0,    cls: 'manual' },
-        { id: 'off',    label: 'Anim: Off',    ms: -1,   cls: 'off' }
-    ];
-    let speedIdx = 0;
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        const found = SPEEDS.findIndex(s => s.id === saved);
-        if (found >= 0) speedIdx = found;
-    } catch {}
-
-    const getSpeed = () => SPEEDS[speedIdx] || SPEEDS[0];
+    const getSpeed = () => ({ms:1650, id:'normal', cls:''});
     const escTxt = s => String(s ?? '').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
-
-    window.oppAnimCycleSpeed = function () {
-        speedIdx = (speedIdx + 1) % SPEEDS.length;
-        try { localStorage.setItem(STORAGE_KEY, getSpeed().id); } catch {}
-        if (typeof render === 'function') render();
-        if (typeof toast === 'function') toast('Velocidade das animações: ' + getSpeed().label.replace('Anim: ', ''));
-    };
-
-    window.oppAnimSpeedBtnHTML = function () {
-        const sp = getSpeed();
-        return `<button type="button" class="animSpeedBtn ${sp.cls}" onclick="oppAnimCycleSpeed()" title="Alterar velocidade da exibição das cartas do adversário"><span class="dot"></span>${escTxt(sp.label)}</button>`;
-    };
 
     window.oppTrapOnDesktop = () => getSpeed().ms >= 0 && matchMedia('(min-width: 981px)').matches;
     window.oppTrapPayload = (card, slot) => ({
@@ -39,7 +12,7 @@ function oppAnimInstall() {
     });
 
     window.oppTrapToGrave = function (payload, done) {
-        const target = document.querySelector('.duelist[data-duelist="1"] .counts button');
+        const target = document.querySelector('.dcPile[data-owner="1"] button');
         const from = payload.revealRect;
         if (!target || !from || !window.oppTrapOnDesktop() ||
             matchMedia('(prefers-reduced-motion: reduce)').matches || !target.animate) {
@@ -160,207 +133,21 @@ function oppAnimInstall() {
         });
     };
 
-    function formatCardMeta(c) {
-        if (!c) return '';
-        const pills = [];
-        if (c.kind === 'monster' || c.atk != null) {
-            if (c.level) pills.push(`<span class="oppPill">Nível ${c.level}</span>`);
-            if (c.attr) pills.push(`<span class="oppPill">${escTxt(c.attr)}</span>`);
-            if (c.race) pills.push(`<span class="oppPill">${escTxt(c.race)}</span>`);
-            pills.push(`<span class="oppPill accent">ATK ${c.atk ?? 0} / DEF ${c.def ?? 0}</span>`);
-        } else {
-            const kindLabel = c.kind === 'spell' ? 'Magia' : c.kind === 'trap' ? 'Armadilha' : (c.type || '');
-            pills.push(`<span class="oppPill accent">${escTxt(kindLabel)}${c.race ? ' · ' + escTxt(c.race) : ''}</span>`);
+    // No attack panel. Non-combat actions play directly on the relevant zone.
+    window.oppAnimRenderShowcase = (payload,done)=>{
+        if(!duel||view!=='duel'||matchMedia('(prefers-reduced-motion:reduce)').matches)return done();
+        const {kind,cardId,hidden,zone}=payload;
+        const slot=zone&&document.querySelector(`[data-zone="${zone.n}-${zone.z}-${zone.i}"]`);
+        if(kind==='attack')return done();
+        if(hidden||kind==='set'){
+            fieldMotion.burst(slot||$('.dcOpponent'),'set');
+        }else if(cardId){
+            const type=['summon','special','tribute','flip'].includes(kind)?'summon':kind;
+            showCast(cardId,type,1);
+            if(slot)fieldMotion.burst(slot,type,540);
         }
-        return pills.join('');
-    }
-
-    function effectTextHTML(c, hidden) {
-        if (hidden || !c) {
-            return `<span class="effLabel">Informação oculta</span><p>A identidade desta carta permanece virada para baixo até ser ativada ou revelada.</p>`;
-        }
-        const pt = ptMap.get(c.id);
-        if (pt && pt.desc) {
-            return `<span class="effLabel">Efeito da Carta (PT-BR)</span><p>${escTxt(pt.desc)}</p>`;
-        }
-        const rawDesc = c.desc || 'Carta sem texto de efeito adicional.';
-        return `<span class="effLabel">Efeito da Carta</span><p data-opp-eff-id="${c.id}">${escTxt(rawDesc)}</p>`;
-    }
-
-    window.oppAnimRenderShowcase = function (payload, done) {
-        const root = document.getElementById('oppShowcaseRoot');
-        const sp = getSpeed();
-        if (!root || !duel || view !== 'duel' || sp.ms < 0) {
-            done(undefined);
-            return;
-        }
-        // Refresh the arena behind the showcase so board & feed are up to date
-        try { render(); } catch {}
-
-        // Trigger zone flash if specified
-        if (payload.zone) {
-            const clsMap = {
-                summon: 'oppAnimSummon', special: 'oppAnimSummon', flip: 'oppAnimSummon',
-                spell: 'oppAnimActivate', effect: 'oppAnimActivate', set: 'oppAnimActivate',
-                trap: 'oppAnimTrap', attack: 'oppAnimAttack'
-            };
-            window.oppAnimFlashZone(payload.zone.n, payload.zone.z, payload.zone.i, clsMap[payload.kind] || 'oppAnimActivate');
-        }
-        if (payload.targetZone) {
-            window.oppAnimFlashZone(payload.targetZone.n, payload.targetZone.z, payload.targetZone.i, 'oppAnimAttack');
-        }
-
-        const kind = payload.kind || 'effect';
-        const meta = KIND_META[kind] || KIND_META.effect;
-        const hidden = !!payload.hidden;
-        const c = !hidden && payload.cardId ? C(payload.cardId) : null;
-        const oppName = duel ? enemies[duel.i]?.name || 'Adversário' : 'Adversário';
-        const isClash = kind === 'attack' && payload.cardId;
-        const isManual = sp.ms === 0;
-        const baseMs = hidden ? Math.min(sp.ms || 1200, 1250) : sp.ms;
-
-        let settled = false;
-        let paused = isManual;
-        let remaining = baseMs;
-        let lastTick = performance.now();
-        let rafId = 0;
-
-        const backdrop = document.createElement('div');
-        backdrop.className = 'oppBackdrop';
-
-        let bodyHTML = '';
-        if (isClash) {
-            const attC = C(payload.cardId);
-            const defHidden = !!payload.targetHidden;
-            const defC = !defHidden && payload.targetCardId ? C(payload.targetCardId) : null;
-            const rightSide = payload.direct
-                ? `<div class="oppClashSide defender"><div class="oppDirectBox"><span style="font-size:28px">♥</span><span>ATAQUE<br>DIRETO!</span></div><b>Seus LP</b><small>${P(0).lp} LP</small></div>`
-                : `<div class="oppClashSide defender">${cardHTML(defHidden ? 0 : (payload.targetCardId || 0), { back: defHidden, def: !!payload.targetDef })}<b>${escTxt(defHidden ? 'Monstro Baixado' : (defC?.name || 'Alvo'))}</b><small>${defHidden ? 'DEF oculta' : (payload.targetStatText || '')}</small></div>`;
-            bodyHTML = `<div class="oppBody clash">
-                <div class="oppClashStage">
-                    <div class="oppClashSide attacker">
-                        ${cardHTML(payload.cardId)}
-                        <b>${escTxt(attC?.name || 'Atacante')}</b>
-                        <small>ATK ${payload.attackerAtk ?? (attC?.atk || 0)}</small>
-                    </div>
-                    <div class="oppClashVS"><span>VS</span></div>
-                    ${rightSide}
-                </div>
-                <div class="oppSummary">${escTxt(payload.summary || (oppName + ' declara ataque!'))}</div>
-            </div>`;
-        } else {
-            const visualCard = hidden || !payload.cardId
-                ? cardHTML(0, { back: true })
-                : cardHTML(payload.cardId);
-            const ptName = c && ptMap.get(c.id)?.name;
-            const titleTxt = hidden ? (payload.title || 'Carta Baixada') : (ptName && ptName !== c.name ? `${c.name} (${ptName})` : (c?.name || payload.title || 'Carta'));
-            bodyHTML = `<div class="oppBody">
-                <div class="oppCardVisual">
-                    <div class="oppAuraRing"></div>
-                    ${visualCard}
-                </div>
-                <div class="oppInfo">
-                    <h3 class="oppCardTitle">${escTxt(titleTxt)}</h3>
-                    <div class="oppMetaRow">${hidden ? '<span class="oppPill">Virada para baixo</span>' : formatCardMeta(c)}</div>
-                    <div class="oppSummary">${escTxt(payload.summary || '')}</div>
-                    <div class="oppEffectBox">${effectTextHTML(c, hidden)}</div>
-                </div>
-            </div>`;
-        }
-
-        backdrop.innerHTML = `<section class="oppCardPanel type-${escTxt(kind)}" role="status" aria-live="polite">
-            <div class="oppTopRibbon">
-                <span class="oppBadge"><span class="oppBadgeIcon">${meta.icon}</span>${escTxt(payload.label || meta.label)}</span>
-                <span class="oppActorName">${escTxt(oppName)} · Turno ${duel.round}</span>
-            </div>
-            ${bodyHTML}
-            <div class="oppProgressTrack"><div class="oppProgressFill" id="oppProgBar"></div></div>
-            <div class="oppFooter">
-                <span class="oppFooterHint">${isManual ? 'Modo manual · clique em Continuar para avançar' : 'Clique fora ou aperte Espaço para avançar'}</span>
-                <div class="oppFooterBtns">
-                    ${!isManual ? `<button type="button" id="oppPauseBtn">Pausar</button>` : ''}
-                    <button type="button" class="primary" id="oppNextBtn">Continuar →</button>
-                </div>
-            </div>
-        </section>`;
-
-        root.replaceChildren(backdrop);
-        try { hydrateArts(); } catch {}
-
-        // Async PT-BR translation fill-in if not yet cached
-        if (c && !hidden && !ptMap.has(c.id) && typeof getPT === 'function') {
-            getPT(c.id).then(pt => {
-                if (settled || !pt || !pt.desc) return;
-                const p = root.querySelector(`[data-opp-eff-id="${c.id}"]`);
-                if (p) {
-                    p.textContent = pt.desc;
-                    const lbl = p.previousElementSibling;
-                    if (lbl) lbl.textContent = 'Efeito da Carta (PT-BR)';
-                }
-            }).catch(() => {});
-        }
-
-        const progBar = backdrop.querySelector('#oppProgBar');
-        const pauseBtn = backdrop.querySelector('#oppPauseBtn');
-        const nextBtn = backdrop.querySelector('#oppNextBtn');
-        const panel = backdrop.querySelector('.oppCardPanel');
-
-        const finish = () => {
-            if (settled) return;
-            settled = true;
-            cancelAnimationFrame(rafId);
-            document.removeEventListener('keydown', onKey);
-            if (kind === 'trap' && window.oppTrapOnDesktop())
-                payload.revealRect = backdrop.querySelector('.oppCardVisual .card')?.getBoundingClientRect();
-            root.replaceChildren();
-            done(undefined);
-        };
-
-        const onKey = e => {
-            if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
-                e.preventDefault();
-                finish();
-            }
-        };
-        document.addEventListener('keydown', onKey);
-
-        backdrop.addEventListener('click', e => {
-            if (e.target === backdrop) finish();
-        });
-        if (nextBtn) nextBtn.addEventListener('click', finish);
-        if (pauseBtn) {
-            pauseBtn.addEventListener('click', e => {
-                e.stopPropagation();
-                paused = !paused;
-                pauseBtn.textContent = paused ? 'Retomar' : 'Pausar';
-                if (!paused) lastTick = performance.now();
-            });
-        }
-        // Pause countdown gently while scrolling or reading inside the effect box
-        const effBox = backdrop.querySelector('.oppEffectBox');
-        if (effBox && !isManual) {
-            effBox.addEventListener('mouseenter', () => { if (pauseBtn && !paused) { paused = true; pauseBtn.textContent = 'Retomar'; } });
-        }
-
-        if (isManual) {
-            if (progBar) progBar.style.transform = 'scaleX(1)';
-        } else {
-            const tick = now => {
-                if (settled) return;
-                if (!paused) {
-                    const dt = now - lastTick;
-                    remaining = Math.max(0, remaining - dt);
-                    const ratio = baseMs > 0 ? remaining / baseMs : 0;
-                    if (progBar) progBar.style.transform = `scaleX(${ratio})`;
-                    if (remaining <= 0) { finish(); return; }
-                }
-                lastTick = now;
-                rafId = requestAnimationFrame(tick);
-            };
-            rafId = requestAnimationFrame(tick);
-        }
+        setTimeout(done,hidden||kind==='set'?460:TEMPO_CARTA_MS);
     };
-
     const presentations = new WeakMap();
     function pairedPresentation(id, origin) {
         if (!v125Active) return false;
@@ -596,41 +383,12 @@ function oppAnimInstall() {
         });
     }
 
-    // 7. Opponent Battle / Attack Declarations
-    registerEffect(battleEffects, [], function* (n, ai, ti) {
-        if (n === 1 && duel && !duel.over) {
-            const a = P(1).field[ai];
-            const t = ti === null || ti === undefined ? null : P(0).field[ti];
-            const ac = a ? C(a.id) : null;
-            if (ac) {
-                const aAtk = yield* _c(attackValue, a);
-                const direct = !t;
-                const tc = t ? C(t.id) : null;
-                let tStat = '';
-                if (t && !t.down) {
-                    tStat = t.pos === 'atk'
-                        ? 'ATK ' + (yield* _c(attackValue, t))
-                        : 'DEF ' + (yield* _c(defenseValue, t));
-                }
-                yield* oppShow({
-                    kind: 'attack',
-                    cardId: a.id,
-                    label: direct ? 'ATAQUE DIRETO!' : 'ATAQUE DECLARADO',
-                    summary: direct
-                        ? `${ac.name} (ATK ${aAtk}) ataca diretamente os seus Pontos de Vida!`
-                        : `${ac.name} (ATK ${aAtk}) ataca ${t.down ? 'seu monstro virado para baixo' : (tc?.name || 'seu monstro')}${tStat ? ' (' + tStat + ')' : ''}!`,
-                    direct,
-                    attackerAtk: aAtk,
-                    targetCardId: t ? t.id : 0,
-                    targetHidden: !!(t && t.down),
-                    targetDef: !!(t && t.pos === 'def'),
-                    targetStatText: tStat,
-                    zone: { n: 1, z: 'field', i: ai },
-                    targetZone: t ? { n: 0, z: 'field', i: ti } : null
-                });
-            }
-        }
-        return yield [n, ai, ti];
+    // Direct and targeted attacks share a single, interruptible declaration.
+    registerEffect(battleEffects, [], function* (n,ai,ti){
+        const a=duel?.p[n].field[ai];
+        if(a && !a.down && !duel.over && !a.attacked && duel.round>1 &&
+           (ti==null||P(1-n).field[ti])) yield v125Request('boardEffect',[{n,ai,ti}]);
+        return yield [n,ai,ti];
     });
 
     // 8. LP Damage Floats & Destruction Flashes (both players)

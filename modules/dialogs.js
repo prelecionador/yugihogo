@@ -112,25 +112,17 @@
  */
 'use strict';
 // V3.125: cooperative dialog scheduler. A game action resumes only after a choice.
-// The legacy synchronous fallback is retained for non-cooperative native callbacks.
-const v125Native = { prompt: window.prompt?.bind(window), confirm: window.confirm?.bind(window), alert: window.alert?.bind(window) };
+// Browser popups are never used for game decisions.
 const v125Req = Symbol('duel-dialog');
 let v125Capture = false, v125Stepping = 0, v125Active = null, v125Queue = [], v125DialogOpen = false;
 const v125WrappedCache = new WeakMap();
 function v125Wrapped(fn) { if (typeof fn !== 'function')
     return false; if (v125WrappedCache.has(fn))
-    return v125WrappedCache.get(fn); let s = Function.prototype.toString.call(fn), i = s.indexOf('/*v125*/'); let b = i >= 0 && /^\s*(?:function(?:\s+[\w$]+)?\s*\([\s\S]*?\)|\([\s\S]*?\)\s*=>|[\w$]+\s*=>)\s*\{\s*$/.test(s.slice(0, i)); v125WrappedCache.set(fn, b); return b; }
+    return v125WrappedCache.get(fn); let s = Function.prototype.toString.call(fn), i = s.indexOf('/*v125*/'); let b = i >= 0 && /^\s*(?:function(?:\s+[\w$]+)?\s*\([\s\S]*?\)|\([\s\S]*?\)\s*=>|[\w$]+\s*=>)\s*\{\s*$/.test(s.slice(0, i)); // Some later card handlers use the same generator factory without the marker.
+    b ||= /^(?:\(\.\.\.v125Args\)\s*=>|function\s*\w*\(\.\.\.v125Args\))\s*\{\s*return v125DispatchFactory\(/.test(s);
+    v125WrappedCache.set(fn, b); return b; }
 function v125IsRequest(x) { return !!x && x[v125Req] === true; }
 function v125Request(type, args) { return { [v125Req]: true, type, args }; }
-function v125Fallback(r) {
-    if (['oppAction','revealCards','alert'].includes(r.type)) {
-        if (document.getElementById('v125DialogRoot')) queuePresentation(r);
-        return;
-    } if (r?.type === 'trapToGrave') return; let { type, args } = r; if (type === 'pick') {
-    let [n, title, opts, optional] = args; let msg = title + '\n' + opts.map((t, i) => (i + 1) + '. ' + (t.hidden ? 'Carta baixada ' + (t.i + 1) : C(t.id)?.name || 'Carta')).join('\n'); let s = v125Native.prompt?.(msg, '1');
-    return s == null ? (optional ? null : opts[0]) : opts[Number(s) - 1] || (optional ? null : opts[0]);
-} if (type === 'roll' || type === 'oppAction')
-    return undefined; return v125Native[type]?.(...args); }
 function* revealCards(title, ids) {
     yield v125Request('revealCards', [title, Array.from(ids)]);
 }
@@ -150,9 +142,23 @@ function v125Pick(n, title, opts, optional = false) { /*v125*/ return v125Dispat
     return opts[0]; return yield v125Request('pick', [n, title, opts, optional]); })()); }
 function v125Relay(r) { /*v125*/ return v125Dispatch((function* () { return yield r; })()); }
 function v125RollNotice(kind, result) { /*v125*/ return v125Dispatch((function* () { yield v125Request('roll', [kind, result.slice()]); })()); }
-function v125Sync(gen) { let a = gen.next(); while (!a.done) {
-    if (!v125IsRequest(a.value)) throw Error('Unexpected cooperative yield'); a = gen.next(v125Fallback(a.value));
-} return a.value; }
+function v125Sync(gen) {
+    const first = gen.next();
+    if (first.done) return first.value;
+    if (!v125IsRequest(first.value)) throw Error('Unexpected cooperative yield');
+    // A standalone callback that yielded during another action must resume
+    // its own iterator with the player's answer, never a guessed choice.
+    const owner = duel;
+    queueMicrotask(() => v125Deferred(() => {
+        if (duel !== owner) return;
+        v125Dispatch((function* () {
+            let step = first;
+            while (!step.done) step = gen.next(yield step.value);
+            if (duel && view === 'duel') render();
+            return step.value;
+        })());
+    }, []));
+}
 function v125DispatchFactory(make) { let cap = v125Capture; v125Capture = false; let gen = make(); return cap ? gen : v125Dispatch(gen); }
 function v125Dispatch(gen) { if (v125Capture) {
     v125Capture = false; return gen;
@@ -261,9 +267,13 @@ function v125Show(r, done) {
         if (typeof window.oppAnimRenderShowcase === 'function') { window.oppAnimRenderShowcase(r.args[0], done); return; }
         done(undefined); return;
     }
-    const root = document.getElementById('v125DialogRoot');
+    let root = document.getElementById('v125DialogRoot');
     if (!root) {
-        done(v125Fallback(r)); return; }
+        root = document.createElement('div');
+        root.id = 'v125DialogRoot';
+        document.body.append(root);
+    }
+    if (r.type === 'boardEffect') return runBoardEffect(r.args[0],done);
     v125DialogOpen = true; let { type, args } = r, box = document.createElement('div'); box.className = 'overlayModal v125Overlay'; let panel = document.createElement('section'); panel.className = 'modal v125Modal';
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.tabIndex = -1; box.append(panel); root.replaceChildren(box); let settled = false;
     const finish = v => { if (settled)
@@ -295,7 +305,22 @@ function v125Show(r, done) {
         return null;
     }
     const grid = () => el('div', null, 'modalCards v125Grid');
-    if (type === 'revealCards') {
+    const iconChoice=(parent,k,caption,value,mark='')=>{
+        const b=button('',value,false,parent);
+        circleAction(b,k,caption,mark);
+        return b;
+    };
+    if(type === 'stance'){
+        panel.classList.add('positionPick');
+        const [name,cost]=String(args[0]).split(' · Custo de ');
+        title(name);
+        if(cost)el('p',cost,'choiceCost');
+        const id=cardName(name);
+        if(id){const preview=el('div',null,'choicePreview');preview.innerHTML=cardHTML(id)}
+        const g=grid();
+        for(const [code,k,mark,caption] of boardPositions)iconChoice(g,k,caption,code,mark);
+        iconChoice(actions(),'close','Cancelar',null);
+    } else if (type === 'revealCards') {
         const [heading, ids] = args;
         title(heading);
         if (!ids.length) el('p', 'Nenhuma carta para revelar.');
@@ -323,6 +348,28 @@ function v125Show(r, done) {
         let text = String(args[0] ?? ''), def = String(args[1] ?? ''), parts = text.split('\n'), head = parts[0] || 'Decisão do duelo';
         let numeric = [...text.matchAll(/(?:^|\n|[;:/]\s*)\s*(\d+)\s*[.=:]\s*([^\n;]+?)(?=\s*(?:\n|;|\s+\/\s+\d+\s*[.=:.]|$))/g)].map(x => ({ value: x[1], label: x[2].trim() }));
         let simple = text.match(/1\s*(?:=\s*)?(cara|ataque)\s*[;\/,:]\s*2\s*(?:=\s*)?(coroa|defesa)/i); if (simple) numeric = [{ value: '1', label: simple[1] }, { value: '2', label: simple[2] }];
+        const inline=[...text.matchAll(/(?:^|[;,:/\n])\s*(\d+)\s*(?:[.=:)\-]\s*|\s+)(.+?)(?=\n|[;,:/]\s*\d+(?:[.=:)\-]|\s)|$)/g)];
+        if (inline.length>numeric.length && inline.every((m,i)=>+m[1]===i+1))
+            numeric=inline.map(m=>({value:m[1],label:m[2].trim()}));
+        const zones=text.match(/zonas vazias.*Disponíveis:\s*([\d, ]+)/i);
+        if(zones) numeric=zones[1].split(',').map(x=>({value:x.trim(),label:'Zona '+x.trim()}));
+        let numberOnly=false;
+        const range=text.match(/\b(\d+)\s*(?:a|–|até)\s*(\d+)\b/i);
+        if (!numeric.length && range && +range[2]>=+range[1] && +range[2]-range[1]<=50 && !/ordem|separad/i.test(text))
+            numberOnly=true, numeric=Array.from({length:+range[2]-range[1]+1},(_,i)=>({value:String(i+ +range[1]),label:String(i+ +range[1])}));
+        if (/Escolha ATK ou DEF/i.test(text)) numeric=['ATK','DEF'].map(value=>({value,label:value}));
+        if (/Declare um Tipo de monstro/i.test(text)&&parts[1])numeric=parts[1].split(', ').map(value=>({value,label:value}));
+        if(numeric.length && !zones)head=head.replace(/(?:^|:)\s*1\s*(?:[.=]|ataque|monstro|cara).*$/i,'').trim()||'Escolha uma opção';
+        const binaryPosition=type==='confirm'&&/ataque.*cancelar\s*=\s*defesa/i.test(text);
+        const isPosition=binaryPosition||(type==='prompt'&&numeric.length===2&&/^ataque$/i.test(numeric[0].label)&&/^defesa$/i.test(numeric[1].label));
+        if(isPosition){
+            panel.classList.add('positionPick');
+            title(head.replace(/:?\s*(?:OK\s*=\s*|em )?ataque\b.*/i,'').trim()||'Posição');
+            const g=grid();
+            iconChoice(g,'attack','Ataque',binaryPosition?true:'1');
+            iconChoice(g,'guard','Defesa',binaryPosition?false:'2');
+            if(!binaryPosition)iconChoice(actions(),'close','Cancelar',null);
+        }else{
         title(head.length > 125 ? 'Decisão do duelo' : head.split(/:\s*1\s*[= ]/)[0]);
         if (type === 'confirm') {
             el('p', text); let source = cardName(head.split(':')[0]);
@@ -338,10 +385,10 @@ function v125Show(r, done) {
                 let g = grid(); for (let id of candidates) card(g, id, false, C(id).name, () => { }); }
             button('Continuar', undefined, true, actions());
         } else {
-            let multi = /vírgul|ordene|ordem das|separad[oa]s/i.test(text);
+            let multi = /vírgul|ordene|ordem das|separad[oa]s/i.test(text) || !!zones;
             if (numeric.length && multi) {
                 let order = /ordene|ordem das/i.test(text), selected = [], g = grid(), status = el('p', ''), a = actions(), ok = el('button', 'Confirmar seleção', 'primary', a); let cardsShown = [];
-                const update = () => { status.textContent = selected.length ? 'Selecionadas: ' + selected.map(v => numeric.find(x => x.value === v)?.label || v).join(' → ') : 'Nenhuma carta selecionada.'; ok.disabled = order && selected.length !== numeric.length; cardsShown.forEach(([b, v]) => { let j = selected.indexOf(v); b.classList.toggle('v125Selected', j >= 0); b.setAttribute('aria-pressed', String(j >= 0)); let badge = b.querySelector('.v125Order'); if (badge)
+                const update = () => { status.textContent = selected.length ? 'Selecionadas: ' + selected.map(v => numeric.find(x => x.value === v)?.label || v).join(' → ') : 'Nenhuma carta selecionada.'; ok.disabled = order && selected.length !== numeric.length || !!zones && selected.length>Number(text.match(/até (\d+)/i)?.[1]||5); cardsShown.forEach(([b, v]) => { let j = selected.indexOf(v); b.classList.toggle('v125Selected', j >= 0); b.setAttribute('aria-pressed', String(j >= 0)); let badge = b.querySelector('.v125Order'); if (badge)
                     badge.remove(); if (j >= 0)
                     el('span', String(j + 1), 'v125Order', b); }); };
                 el('p', order ? 'Clique nas cartas na ordem desejada.' : 'Clique nas cartas para selecionar ou remover.');
@@ -350,23 +397,49 @@ function v125Show(r, done) {
                         selected.splice(j, 1);
                     else selected.push(op.value); update(); }, b = id ? card(g, id, false, op.label, toggle) : el('button', op.label, '', g); if (!id) b.onclick = toggle; cardsShown.push([b, op.value]); }
                 ok.onclick = () => finish(selected.join(',')); let clear = el('button', 'Limpar seleção', '', a); clear.onclick = () => { selected = []; update(); }; button('Cancelar', null, false, a); update();
-            } else if (numeric.length >= 2 && !multi) {
-                el('p', simple ? 'Escolha uma opção.' : parts[0]); let g = grid();
+            } else if (numeric.length >= 1 && !multi) {
+                el('p','Escolha uma opção.'); let g = grid();
                 for (let op of numeric) {
-                    let id = optionCard(op.label); if (id) card(g, id, false, op.label, () => finish(op.value)); else button(op.label, op.value, false, g); }
+                    let id = numberOnly?null:optionCard(op.label); if (id) card(g, id, false, op.label, () => finish(op.value)); else button(op.label, op.value, false, g); }
                 button('Cancelar', null, false, actions());
             } else {
-                el('p', text); let input = el('input', null, 'v125Input'); input.value = def; input.setAttribute('aria-label', 'Resposta');
+                el('p', text); let input = el('input', null, 'v125Input'); input.value = def;
+                if (/^\d+$/.test(def)) {
+                    input.type='number';input.inputMode='numeric';input.min=range?.[1]||'0';
+                    if(range)input.max=range[2];
+                    input.step=/múltiplos de 100/i.test(text)?'100':'1';
+                    const adjust=actions();
+                    for(const d of [-1,1]){
+                        const b=el('button',d<0?'−':'+','',adjust);
+                        b.onclick=()=>d<0?input.stepDown():input.stepUp();
+                    }
+                } input.setAttribute('aria-label', 'Resposta');
                 if (/(?:declare|declarar|nome exato|nome de).*?(?:carta|monstro)|nome do primeiro monstro/i.test(text)) {
                     let found = grid(), search = () => { found.replaceChildren(); let q = input.value.trim().toLowerCase(); if (!q)
                         return; let results = [...cards.values()].filter(c => c.name.toLowerCase().includes(q)).slice(0, 30); for (let c of results)
                         card(found, c.id, false, c.name, () => finish(c.name)); hydrateArts(); };
                     input.placeholder = 'Digite parte do nome em inglês'; input.oninput = search; search(); }
-                let a = actions(), ok = el('button', 'Confirmar', 'primary', a); ok.onclick = () => finish(input.value); button('Cancelar', null, false, a);
+                let a = actions(), ok = el('button', 'Confirmar', 'primary', a); ok.onclick = () => { if(input.checkValidity()) finish(input.value); }; button('Cancelar', null, false, a);
                 input.onkeydown = e => { if (e.key === 'Enter') {
-                    e.preventDefault(); finish(input.value);
-                } }; setTimeout(() => { input.focus(); input.select(); }, 0); } } }
+                    e.preventDefault(); ok.click();
+                } }; setTimeout(() => { input.focus(); if(input.type!=='number') input.select(); }, 0); } } }
+    }
+    if(view==='duel'){
+        panel.classList.add('duelChoice');
+        for(const b of panel.querySelectorAll('.actions button:not(.orb)')){
+            const text=b.textContent.trim();
+            const k=/^(Confirmar|Sim|Continuar)/i.test(text)?'yes':/^(Cancelar|Não)/i.test(text)?'close':/^Limpar/i.test(text)?'swap':null;
+            if(k)circleAction(b,k,text);
+        }
+        panel.querySelectorAll('button.orb').forEach(b=>{
+            b.onfocus=b.onpointerenter=()=>{panel.dataset.tip=b.title};
+            b.onblur=b.onpointerleave=()=>{panel.dataset.tip=''};
+        });
+    }
     hydrateArts(); panel.focus({ preventScroll: true }); }
 // Async-only file-import handler uses the same visual surface.
-function v125Async(type, args) { return new Promise(resolve => { if (!document.getElementById('v125DialogRoot'))
-    return resolve(v125Native[type]?.(...args)); v125Show(v125Request(type, args), resolve); }); }
+function v125Async(type,args) {
+    return new Promise(resolve => v125Deferred(() => v125Dispatch((function*(){
+        resolve(yield v125Request(type,args));
+    })()),[]));
+}

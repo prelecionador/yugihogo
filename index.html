@@ -1,2 +1,80 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Yu-Gi-Oh! | Duel Chronicles V3.148</title><link rel="stylesheet" href="style.css"></head><body><header class="top"><div class="brand"><div class="sigil"><span>◈</span></div><div><b>DUEL CHRONICLES</b><small>YU-GI-OH! · FAN GAME</small></div></div><nav class="nav" id="nav"></nav><div class="wallet"><span>DP <b id="dp">0</b></span><span>Vitórias <b id="wins">0</b></span></div></header><main id="app"></main><footer class="footer">Projeto de fã não oficial · Yu-Gi-Oh! e suas cartas pertencem aos respectivos titulares.<br>Dados e artes: <a href="https://ygoprodeck.com/" target="_blank" rel="noopener">YGOPRODeck</a> · Referência: <a href="https://yugioh.fandom.com/" target="_blank" rel="noopener">Yu-Gi-Oh! Wiki</a> · <a href="https://api.ygoprodeck.com/api-guide/" target="_blank" rel="noopener">API</a></footer><div id="modalRoot"></div><div id="v125DialogRoot"></div><div id="oppShowcaseRoot"></div><div id="oppTurnBanner" class="oppTurnBanner" aria-live="polite"></div><div id="toast" class="toast hidden"></div><input type="file" id="artFiles" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="importArts(this.files);this.value=''">
-<script src="script.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+
+    <title>Yu-Gi-Oh! | Duel Chronicles V3.148</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="top">
+        <div class="brand">
+            <div class="sigil">
+                <span>◈</span>
+            </div>
+
+            <div>
+                <b>DUEL CHRONICLES</b>
+                <small>YU-GI-OH! · FAN GAME</small>
+            </div>
+        </div>
+
+        <nav class="nav" id="nav"></nav>
+
+        <div class="wallet">
+            <span>DP <b id="dp">0</b></span>
+            <span>Vitórias <b id="wins">0</b></span>
+        </div>
+    </header>
+
+    <main id="app"></main>
+
+    <footer class="footer">
+        Projeto de fã não oficial · Yu-Gi-Oh! e suas cartas pertencem
+        aos respectivos titulares.
+        <br>
+
+        Dados e artes:
+        <a href="https://ygoprodeck.com/" target="_blank" rel="noopener">
+            YGOPRODeck
+        </a>
+        · Referência:
+        <a href="https://yugioh.fandom.com/" target="_blank" rel="noopener">
+            Yu-Gi-Oh! Wiki
+        </a>
+        ·
+        <a href="https://api.ygoprodeck.com/api-guide/" target="_blank" rel="noopener">
+            API
+        </a>
+    </footer>
+
+    <div id="modalRoot"></div>
+    <div id="v125DialogRoot"></div>
+    <div id="oppShowcaseRoot"></div>
+
+    <div
+        id="oppTurnBanner"
+        class="oppTurnBanner"
+        aria-live="polite"
+    ></div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <input
+        type="file"
+        id="artFiles"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        hidden
+        onchange="importArts(this.files); this.value=''"
+    >
+
+    <script src="script.js"></script>
+</body>
+</html>

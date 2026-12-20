@@ -11092,7 +11092,11 @@ function v331Install() {
         // V3.124: shared coin/dice events; a reroll replaces every result of the same event.
         window.v3124Roll = (kind, count) => {
             return v125Dispatch((function* () {
-                const roll = () => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(Array, "from", { length: count }, () => kind === 'coin' ? Math.random() < .5 : 1 + Math.floor(Math.random() * 6)))); }).call(this)); };
+                const roll = () => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(Array, "from", { length: count }, () => {
+                    const queue=duel?.debug && duel.labRolls?.[kind];
+                    if(queue?.length)return queue.shift();
+                    return kind==='coin'? Math.random()<.5 : 1+Math.floor(Math.random()*6);
+                }))); }).call(this)); };
                 let result = (yield* _c(roll)); if (!duel || duel.over) return result;
                 for (let n of [duel.turn, 1 - duel.turn]) {
                     let p = (yield* _c(P, n));
@@ -15191,16 +15195,19 @@ function v331Install() {
                 const s = yield* v3130Call(v32Pick, n, temple + ': enviar Serket', face(n, c => c.name === 'Mystical Beast of Serket')); const x = v3128ST(n, name)[0]; if (!x || !s) return false;
                 const plan = yield* v3130Call(summonPos, n, t); if (!plan) return false; p.templeSummon = duel.round; p.st[p.st.indexOf(x)] = null; yield* v3130Call(window.v3118PushOrigin, n, x.id, 'st'); yield* v3130Call(sendField, s);
                 yield* v3130Call(summonPlanned, n, plan); return true; }
-            const pos = n === 0 && !(yield* v3130Call(v32Yes, n, 'Invocar em ataque? Escolha Não para baixar em defesa.')) ? 'set' : 'atk', c = C(t.id), cost = name === mausoleum ? needTrib(c) * 1000 : 500;
+            const c = C(t.id), cost = name === mausoleum ? needTrib(c) * 1000 : 500;
+            const choice = n ? 'atk' : yield* v125Dialog('stance',[c.name+' · Custo de '+cost+' LP']);
+            if (!choice) return false;
+            const pos = choice==='setAtk'?'set':choice;
             const ts = name === offering ? tributeAI(n, c, pos) : []; if (name === offering && !tributeValid(n, c, ts, pos)) return false; if (!(yield* v3130Call(v332Pay, n, cost))) return false;
-            const old = p.normal, extra = p.extraNormal, prior = unpaidTributes; if (name === offering) p.normal = false; else unpaidTributes = c; try { return yield* v3130Call(summon, n, t.i, pos, ts, false); }
+            const old = p.normal, extra = p.extraNormal, prior = unpaidTributes; if (name === offering) p.normal = false; else unpaidTributes = c; try { return yield* _c(boardSummon,n,t.i,choice,ts); }
             finally {
                 unpaidTributes = prior;
                 if (name === offering) {
-                    p.normal = old; p.extraNormal = extra; } } });
+                    p.normal = old; p.extraNormal = extra; } if(n===0){selected=null;tributes=[];render()} } });
         registerEffect(detailEffects, [mausoleum, offering, temple], function* () {
             const html = yield []; if (!duel || duel.over || selected?.loc !== 'st') return html; const name = nm(P(0).st[selected.i]); if (![mausoleum, offering, temple].includes(name) || !fieldActions(0, name).length) return html;
-            return html + '<button onclick="v3147FieldAction(0,\'' + name + '\');render()">Usar efeito de ' + name + '</button>'; });
+            return html + '<button onclick="v3147FieldAction(0,\'' + name + '\')">Usar efeito de ' + name + '</button>'; });
         registerEffect(aiTurnEffects, [mausoleum, offering, temple], function* () { if (duel?.turn === 1 && mainPhase())
             for (const name of [mausoleum, temple, offering]) if (fieldActions(1, name).length)
                     yield* v3130Call(window.v3147FieldAction, 1, name); return yield []; });
