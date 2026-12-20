@@ -3,17 +3,17 @@ function v31Install() {
     return v125Dispatch((function* () {
         const full = ['Fairy King Truesdale', 'Command Knight', 'Phantom Beast Cross-Wing', 'Aqua Chorus', 'Labyrinth of Nightmare', 'Rocket Jumper', 'Yomi Ship', 'Royal Knight', 'Guardian Angel Joan', 'Emes the Infinity', 'Black Veloci', 'Cipher Soldier', 'Dark City', 'Enraged Battle Ox', 'Burning Land', 'Minor Goblin Official', 'Copycat', 'Nightmare Penguin', 'Unifrog'];
         const partial = ['Splendid Venus', 'Elemental HERO Inferno', 'Insect Princess']; const continuous = ['Aqua Chorus', 'Labyrinth of Nightmare', 'Burning Land', 'Minor Goblin Official'];
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!c)
-            return c; let name = c.name; if ((yield* _m(full, "includes", name)) || (yield* _m(partial, "includes", name))) {
+        const mark = c => { if (!c)
+            return c; let name = c.name; if (((full).includes(name)) || ((partial).includes(name))) {
             if (c.manual || !c.key) {
-                c.manual = false; c.key = (yield* _m(continuous, "includes", name)) ? 'auto2' : name === 'Dark City' ? 'fieldgx' : 'v31monster';
-                c.partialGX = (yield* _m(partial, "includes", name)) || (yield* _m(['Copycat', 'Nightmare Penguin', 'Unifrog', 'Minor Goblin Official', 'Aqua Chorus', 'Labyrinth of Nightmare'], "includes", name));
-                if ((yield* _m(continuous, "includes", name))) c.autoGX = ['continuous'];
+                c.manual = false; c.key = ((continuous).includes(name)) ? 'auto2' : name === 'Dark City' ? 'fieldgx' : 'v31monster';
+                c.partialGX = ((partial).includes(name)) || ((['Copycat', 'Nightmare Penguin', 'Unifrog', 'Minor Goblin Official', 'Aqua Chorus', 'Labyrinth of Nightmare']).includes(name));
+                if (((continuous).includes(name))) c.autoGX = ['continuous'];
                 if (name === 'Dark City') {
                     c.buffAtk = 0; c.buffDef = 0; c.equipMatch = ''; } }
         } if (name === 'Black Tyranno')
-            c.partialGX = false; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (const c of cards.values()) (yield* _c(mark, c));
+            c.partialGX = false; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (const c of cards.values()) (mark(c));
         const nr = (yield* _c(nextRules)); nr['Rocket Jumper'] = { parts: { direct: 'defOnly' }, partial: false }; nr.Unifrog = { parts: { direct: 'always' }, partial: true };
         const face = (n, name) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(P, n)).field, "filter", m => { /*v125*/ return v125Dispatch((function* () { return (m && !m.down && (yield* _c(C, m.id)).name === name); }).call(this)); }))); }).call(this)); };
         const copies = name => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(duel.p, "reduce", (v, p) => { /*v125*/ return v125Dispatch((function* () { return (v + (yield* _m(p.st, "filter", x => { /*v125*/ return v125Dispatch((function* () { return (x && x.down === false && (yield* _c(C, x.id)).name === name); }).call(this)); })).length); }).call(this)); }, 0))); }).call(this)); };
@@ -76,7 +76,7 @@ function v31Install() {
                 (yield* _c(effectDamage, n, 500)); });
         registerEffect(gxEndEffects, hookNames(), function* (n) { (yield [n]); if (duel.over)
                 return; });
-        dbStatus = 'V3.1 · ' + (yield* _m(embeddedCatalog.length, "toLocaleString", 'pt-BR')) + ' cartas · ' + (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, id)).manual); }).call(this)); })).length + ' pendentes';
+        
     }).call(this)); }
 v31Install();
 /* DUEL CHRONICLES V3.2 */
@@ -94,21 +94,20 @@ function v32Install() {
         const newNames = ['Revival Jam', 'Soul-Absorbing Bone Tower', 'Firebird', 'Maji-Gire Panda', 'Disc Fighter', 'Nanobreaker', 'Razor Lizard', 'Lord Poison', 'Hydrogeddon', 'Needle Burrower', 'KA-2 Des Scissors', 'Absorbing Kid from the Sky', 'Malice Ascendant', 'Chain Thrasher', 'Granadora', 'Stamping Destruction', 'Cestus of Dagla', 'Fuhma Shuriken', 'Barrel Dragon', 'Blowback Dragon', 'Blizzard Dragon', 'Kuriboh', 'T.A.D.P.O.L.E.', 'Teva', 'Nuvia the Wicked', 'Getsu Fuhma', 'Exploder Dragon', 'Chthonian Soldier'];
         const partial = new Set(['Revival Jam', 'Firebird', 'Maji-Gire Panda', 'Granadora', 'Fuhma Shuriken', 'Kuriboh', 'Blizzard Dragon', 'Soul-Absorbing Bone Tower', 'Cestus of Dagla', 'Getsu Fuhma', 'Lord Poison', 'Hydrogeddon', 'Teva', 'Chthonian Soldier', 'Exploder Dragon']);
         const ignition = new Set(['Barrel Dragon', 'Blowback Dragon', 'Blizzard Dragon']);
-        const before = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'pending'); }).call(this)); })).length;
+
         const equip = { 'Cestus of Dagla': [500, 0, 'Fairy'], 'Fuhma Shuriken': [700, 0, 'v32Ninja'] }; let registered = 0;
         function mark(c) {
-            return v125Dispatch((function* () {
                 if (!c) return c;
-                if ((yield* _m(newNames, "includes", c.name))) {
-                    c.manual = false; c.playable = true; c.key = 'v32monster'; c.partialGX = (yield* _m(partial, "has", c.name));
+                if (((newNames).includes(c.name))) {
+                    c.manual = false; c.playable = true; c.key = 'v32monster'; c.partialGX = ((partial).has(c.name));
                     if (equip[c.name]) {
                         c.key = 'equipgx'; [c.buffAtk, c.buffDef, c.equipMatch] = equip[c.name]; }
                     if (c.name === 'Stamping Destruction') {
                         c.key = 'auto2'; c.autoGX = ['v32Stamp']; } }
-                if (c.name === 'Goblin King') c.partialGX = false; if (c.name === 'Spell Striker' || c.name === 'Satellite Cannon') c.partialGX = true; return c; }).call(this)); }
+                if (c.name === 'Goblin King') c.partialGX = false; if (c.name === 'Spell Striker' || c.name === 'Satellite Cannon') c.partialGX = true; return c; }
         (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
         for (let c of cards.values()) {
-            if ((yield* _m(newNames, "includes", c.name)) && (yield* _c(nextStatus, c)) === 'pending') registered++; (yield* _c(mark, c)); }
+            if (((newNames).includes(c.name)) && (nextStatus(c)) === 'pending') registered++; (mark(c)); }
         for (let name of ignition) (yield* _c(nextRules))[name] = { parts: { ignite: 'v32' }, partial: (yield* _m(partial, "has", name)) };
         const face = (n, name) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(P, n)).field, "filter", x => { /*v125*/ return v125Dispatch((function* () { return (x && !x.down && (yield* _c(C, x.id)).name === name); }).call(this)); }))); }).call(this)); };
         const choose = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, title, opts, optional = false) { return ((yield* _c(v32Pick, n, title, opts, optional))); }).apply(this, v125Args)); };
@@ -247,8 +246,8 @@ function v32Install() {
                         if (t.z === 'field') (yield* _c(destroy, t.n, t.i)); else (yield* _c(destroyST, t.n, t.i)); } }
                 return true;
             }, true);
-        let afterPending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.2 · ' + (yield* _m(embeddedCatalog.length, "toLocaleString", 'pt-BR')) + ' cartas · ' + afterPending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v32Install();
 /* DUEL CHRONICLES V3.3 */
 function v33Striker(n, h) {
@@ -278,16 +277,15 @@ function v33Install() {
         const partial = new Set([...goblins, 'Sonic Jammer', 'Searchlightman', 'The Stern Mystic', 'Hiro\'s Shadow Scout', 'Limiter Removal', 'Shield & Sword', 'Heavy Slump', 'Rising Energy', 'Miracle Kids', 'Patrol Robo', 'Ryu-Kishin Clown', 'King Tiger Wanghu', 'Injection Fairy Lily', 'Babycerasaurus', 'Sand Moth', 'Pinch Hopper', 'Giant Kozaky', 'Necro Gardna', 'Scrap-Iron Scarecrow', 'Two-Man Cell Battle']);
         const before = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'pending'); }).call(this)); })).length; let added = 0;
         function mark(c) {
-            return v125Dispatch((function* () {
-                if (!c || !(yield* _m(names, "has", c.name))) return c; c.manual = false; c.playable = true; c.partialGX = (yield* _m(partial, "has", c.name)); c.key = (yield* _m(flips, "has", c.name)) ? 'flipv33' : 'v33monster';
-                if ((yield* _m(spells, "has", c.name))) {
+                if (!c || !((names).has(c.name))) return c; c.manual = false; c.playable = true; c.partialGX = ((partial).has(c.name)); c.key = ((flips).has(c.name)) ? 'flipv33' : 'v33monster';
+                if (((spells).has(c.name))) {
                     c.key = 'auto2'; c.autoGX = ['v33spell']; }
-                if ((yield* _m(continuous, "has", c.name))) {
+                if (((continuous).has(c.name))) {
                     c.key = 'auto2'; c.autoGX = ['continuous']; }
-                return c; }).call(this)); }
+                return c; }
         (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === 'pending') added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === 'pending') added++; (mark(c)); }
         const face = (n, name) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(P, n)).field, "filter", m => { /*v125*/ return v125Dispatch((function* () { return (m && !m.down && (yield* _c(C, m.id)).name === name); }).call(this)); }))); }).call(this)); };
         const yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); };
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); };
@@ -525,10 +523,10 @@ function v33Install() {
                     let i = (yield* _m((yield* _c(P, 1)).hand, "findIndex", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, id)).name === 'Spell Striker'); }).call(this)); }));
                     if (i >= 0) (yield* _c(v33Striker, 1, i)); }
                 return (yield []); });
-        const pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'pending'); }).call(this)); })).length;
-        const complete = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'effect'); }).call(this)); })).length;
-        const part = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'partial'); }).call(this)); })).length;
-        dbStatus = 'V3.3 · ' + (yield* _m(embeddedCatalog.length, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+
+
+         }).call(this)); }
 v33Install();
 /* DUEL CHRONICLES V3.4 */
 var v34STCan, v34STUse, v34FlipSummon;
@@ -542,13 +540,13 @@ function v34Install() {
         const flips = new Set(["Big Eye", "Dark-Eyes Illusionist", "The Immortal of Thunder", "Dark Mimic LV1"]);
         const hit = new Set(["Vampire Lady", "Kycoo the Ghost Destroyer", "Dark Blade the Dragon Knight", "Spirit of the Pot of Greed"]); const continuous = new Set(["Wave-Motion Cannon", "Lighten the Load"]);
         const names = new Set([...ign, ...spells, ...flips, ...hit, ...continuous]); const full = new Set(["Big Eye", "Gray Wing", "Wave-Motion Cannon", "Lighten the Load"]); let added = 0;
-        function mark(c) { /*v125*/ return v125Dispatch((function* () { if (!c || !(yield* _m(names, "has", c.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(flips, "has", c.name)) || (yield* _m(["Guardian Sphinx", "Guardian Statue"], "includes", c.name)) ? "flipv34" : "v34monster"; if ((yield* _m(spells, "has", c.name)) || (yield* _m(continuous, "has", c.name))) {
-            c.key = "auto2"; c.autoGX = [(yield* _m(continuous, "has", c.name)) ? "continuous" : "v34spell"];
-        } return c; }).call(this)); } for (let name of ign) (yield* _c(nextRules))[name] = { parts: { ignite: "v34" }, partial: !(yield* _m(full, "has", name)) };
+        function mark(c) { if (!c || !((names).has(c.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((flips).has(c.name)) || ((["Guardian Sphinx", "Guardian Statue"]).includes(c.name)) ? "flipv34" : "v34monster"; if (((spells).has(c.name)) || ((continuous).has(c.name))) {
+            c.key = "auto2"; c.autoGX = [((continuous).has(c.name)) ? "continuous" : "v34spell"];
+        } return c; } for (let name of ign) (yield* _c(nextRules))[name] = { parts: { ignite: "v34" }, partial: !(yield* _m(full, "has", name)) };
         (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === "pending") added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === "pending") added++; (mark(c)); }
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, title, opts, opt = false) { return ((yield* _c(v32Pick, n, title, opts, opt))); }).apply(this, v125Args)); };
         const yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); };
         const body = c => { /*v125*/ return v125Dispatch((function* () { return (c && (yield* _m(["monster", "fusion", "ritual"], "includes", c.kind))); }).call(this)); };
@@ -793,8 +791,8 @@ function v34Install() {
                 for (let i = 0; i < 5 && !duel.over; i++) {
                     let x = (yield* _c(P, 1)).st[i]; if ((yield* _c(v34STCan, 1, i)) && ((yield* _c(C, x.id)).name === "Lighten the Load" || x.v34Count >= 3 || 1000 * x.v34Count >= (yield* _c(P, 0)).lp)) (yield* _c(v34STUse, 1, i));
                 } return (yield []); });
-        let pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === "pending"); }).call(this)); })).length;
-        dbStatus = "V3.4 · " + (yield* _m(embeddedCatalog.length, "toLocaleString", "pt-BR")) + " cartas · " + pending + " pendentes"; }).call(this)); }
+
+         }).call(this)); }
 v34Install();
 /* DUEL CHRONICLES V3.5 */
 var v35UseST, v35CanST;
@@ -808,14 +806,14 @@ function v35Install() {
         const cont = ["Frontline Base", "Valhalla, Hall of the Fallen", "Inspection", "Marshmallon Glasses"];
         const spells = ["Wild Nature's Release", "Energy Drain", "Inferno Fire Blast", "A Wingbeat of Giant Dragon", "Malice Dispersion", "Hero Heart"];
         const names = new Set([...Object.keys(eq), ...protect, ...fighters, ...inspectNames, ...cont, ...spells, "Little-Winguard", "Nutrient Z"]); let added = 0;
-        function mark(c) { /*v125*/ return v125Dispatch((function* () { if (!c || !(yield* _m(names, "has", c.name)))
+        function mark(c) { if (!c || !((names).has(c.name)))
             return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = "v35monster"; if (eq[c.name]) {
             c.key = "equipgx"; [c.buffAtk, c.buffDef, c.equipMatch] = eq[c.name];
-        } if ((yield* _m(cont, "includes", c.name)) || (yield* _m(spells, "includes", c.name))) {
-            c.key = "auto2"; c.autoGX = [(yield* _m(cont, "includes", c.name)) ? "continuous" : "v35spell"];
-        } return c; }).call(this)); } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
+        } if (((cont).includes(c.name)) || ((spells).includes(c.name))) {
+            c.key = "auto2"; c.autoGX = [((cont).includes(c.name)) ? "continuous" : "v35spell"];
+        } return c; } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === "pending") added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === "pending") added++; (mark(c)); }
         (yield* _c(nextRules))["Patroid"] = { parts: { ignite: "v35peek" }, partial: true };
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, title, opts, opt = false) { return ((yield* _c(v32Pick, n, title, opts, opt))); }).apply(this, v125Args)); };
         const yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); };
@@ -932,8 +930,8 @@ function v35Install() {
         registerEffect(aiTurnEffects, hookNames(), function* () { if (duel && !duel.over && duel.turn === 1)
                 for (let i = 0; i < 5 && !duel.over; i++) if ((yield* _c(v35CanST, 1, i)))
                         (yield* _c(v35UseST, 1, i)); return (yield []); });
-        let pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === "pending"); }).call(this)); })).length;
-        dbStatus = "V3.5 · " + (yield* _m(embeddedCatalog.length, "toLocaleString", "pt-BR")) + " cartas · " + pending + " pendentes"; }).call(this)); }
+
+         }).call(this)); }
 v35Install();
 /* DUEL CHRONICLES V3.6 */
 function v36Install() {
@@ -942,13 +940,13 @@ function v36Install() {
         const flips = ["Trap Master", "Reaper of the Cards"];
         const mons = ["Prickle Fairy", "Marauding Captain", "White-Horned Dragon", "Prometheus, King of the Shadows", "Volcanic Hammerer", "Oxygeddon", "Troop Dragon", "Kryuel", "Raging Earth", "The Hunter with 7 Weapons"];
         const names = new Set([...spells, ...flips, ...mons]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (c && (yield* _m(names, "has", c.name))) {
-            c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(flips, "includes", c.name)) ? "flipv36" : "v36monster";
-            if ((yield* _m(spells, "includes", c.name))) {
+        const mark = c => { if (c && ((names).has(c.name))) {
+            c.manual = false; c.playable = true; c.partialGX = true; c.key = ((flips).includes(c.name)) ? "flipv36" : "v36monster";
+            if (((spells).includes(c.name))) {
                 c.key = "auto2"; c.autoGX = ["v36spell"]; }
-        } return c; }).call(this)); }; let added = 0; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
+        } return c; }; let added = 0; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === "pending") added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === "pending") added++; (mark(c)); }
         (yield* _c(nextRules))["Volcanic Hammerer"] = { parts: { ignite: "v36" }, partial: true };
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, body = c => { /*v125*/ return v125Dispatch((function* () { return (c && (yield* _m(["monster", "fusion", "ritual"], "includes", c.kind))); }).call(this)); };
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true, viewer = n) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { if (x == null)
@@ -1120,8 +1118,8 @@ function v36Install() {
                 for (let x of (yield* _c(items, k, "field", (c, m) => m.v36Expire === duel.round))) if (!duel.over)
                         (yield* _c(destroy, k, x.i)); if (!duel.over)
                 (yield [n]); });
-        let pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === "pending"); }).call(this)); })).length;
-        dbStatus = "V3.6 · " + (yield* _m(embeddedCatalog.length, "toLocaleString", "pt-BR")) + " cartas · " + pending + " pendentes"; }).call(this)); }
+
+         }).call(this)); }
 v36Install();
 /* DUEL CHRONICLES V3.7 */
 function v37Install() {
@@ -1130,15 +1128,15 @@ function v37Install() {
         const continuous = ["Recycle", "Dark Cure", "Tornado Wall", "Heart of the Underdog"];
         const monsters = ["Frequency Magician", "Des Frog", "Arcana Force IV - The Emperor", "Doomsday Horror", "Helping Robo for Combat", "Winged Sage Falcos", "Two Thousand Needles", "Deep Diver", "Rescueroid", "Vampire's Curse", "Keldo", "Radiant Jeral"];
         const names = new Set([...spells, ...continuous, ...monsters]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (c && (yield* _m(names, "has", c.name))) {
+        const mark = c => { if (c && ((names).has(c.name))) {
             c.manual = false; c.playable = true; c.partialGX = true; c.key = "v37monster";
             if (c.name === "Doomsday Horror") {
                 c.atk = 0; c.def = 0; }
-            if ((yield* _m(spells, "includes", c.name)) || (yield* _m(continuous, "includes", c.name))) {
-                c.key = "auto2"; c.autoGX = [(yield* _m(continuous, "includes", c.name)) ? "continuous" : "v37spell"]; }
-        } return c; }).call(this)); }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
+            if (((spells).includes(c.name)) || ((continuous).includes(c.name))) {
+                c.key = "auto2"; c.autoGX = [((continuous).includes(c.name)) ? "continuous" : "v37spell"]; }
+        } return c; }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === "pending") added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === "pending") added++; (mark(c)); }
         (yield* _c(nextRules))["Frequency Magician"] = { parts: { ignite: "v37" }, partial: true };
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); };
         const body = c => { /*v125*/ return v125Dispatch((function* () { return (c && (yield* _m(["monster", "fusion", "ritual"], "includes", c.kind))); }).call(this)); };
@@ -1310,8 +1308,8 @@ function v37Install() {
                 (yield* _c(diver)); return (yield []); });
         registerEffect(gxEndEffects, hookNames(), function* (n) { (yield* _c(diver)); if (!duel.over)
                 (yield [n]); });
-        let pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === "pending"); }).call(this)); })).length;
-        dbStatus = "V3.7 · " + (yield* _m(embeddedCatalog.length, "toLocaleString", "pt-BR")) + " cartas · " + pending + " pendentes"; }).call(this)); }
+
+         }).call(this)); }
 v37Install();
 /* DUEL CHRONICLES V3.8 */
 const chrysalis = { 'Chrysalis Chicky': 'Neo-Spacian Air Hummingbird', 'Chrysalis Larva': 'Neo-Spacian Flare Scarab', 'Chrysalis Pinny': 'Neo-Spacian Glow Moss', 'Chrysalis Mole': 'Neo-Spacian Grand Mole', 'Chrysalis Dolphin': 'Neo-Spacian Aqua Dolphin', 'Chrysalis Pantail': 'Neo-Spacian Dark Panther' };
@@ -1324,14 +1322,14 @@ function v38Install() {
         const spells = ["Gift of the Martyr", "Secret Pass to the Treasures", "Burst Stream of Destruction", "Chaos Greed", "Seal of the Ancients", "Emergency Provisions", "Insect Imitation", "Cocoon Party"];
         const cont = ["Senri Eye", "Six Samurai United", "Card Shuffle", "Mass Driver"]; const mons = ["Sonic Shooter", "Sasuke Samurai #4", "Puppet Master", "Arcana Force XIV - Temperance"];
         const traps = ["Widespread Ruin", "Hero Signal", "Option Hunter"]; const equips = ["Megamorph", "Rod of the Mind's Eye"]; const names = new Set([...spells, ...cont, ...mons, ...traps, ...equips]);
-        function mark(c) { /*v125*/ return v125Dispatch((function* () { if (!c || !(yield* _m(names, "has", c.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = "v38monster"; if ((yield* _m(spells, "includes", c.name)) || (yield* _m(cont, "includes", c.name)) || (yield* _m(traps, "includes", c.name))) {
-            c.key = "auto2"; c.autoGX = [(yield* _m(cont, "includes", c.name)) ? "continuous" : (yield* _m(traps, "includes", c.name)) ? "v38react" : "v38spell"];
-        } if ((yield* _m(equips, "includes", c.name))) {
+        function mark(c) { if (!c || !((names).has(c.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = "v38monster"; if (((spells).includes(c.name)) || ((cont).includes(c.name)) || ((traps).includes(c.name))) {
+            c.key = "auto2"; c.autoGX = [((cont).includes(c.name)) ? "continuous" : ((traps).includes(c.name)) ? "v38react" : "v38spell"];
+        } if (((equips).includes(c.name))) {
             c.key = "equipgx"; delete c.autoGX; c.buffAtk = 0; c.buffDef = 0; c.equipMatch = "";
-        } return c; }).call(this)); } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
+        } return c; } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === "pending") added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === "pending") added++; (mark(c)); }
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); };
         const body = c => { /*v125*/ return v125Dispatch((function* () { return (c && (yield* _m(["monster", "fusion", "ritual"], "includes", c.kind))); }).call(this)); };
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true, viewer = n) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { if (x == null)
@@ -1509,8 +1507,8 @@ function v38Install() {
                     if ((yield* _c(v38Can, 1, i)) && ((yield* _c(C, x.id)).name === "Six Samurai United" && x.v38Count >= 2 || (yield* _c(C, x.id)).name === "Mass Driver" && (yield* _m(window, "v3128LPCompare", yield* _c(P, 0), 400, "<=")) || (yield* _c(C, x.id)).name === "Cocoon Rebirth"))
                         (yield* _c(v38Use, 1, i));
                 } return (yield []); });
-        let pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === "pending"); }).call(this)); })).length;
-        dbStatus = "V3.8 · " + (yield* _m(embeddedCatalog.length, "toLocaleString", "pt-BR")) + " cartas · " + pending + " pendentes"; }).call(this)); }
+
+         }).call(this)); }
 v38Install();
 /* DUEL CHRONICLES V3.9 — efeitos executáveis e testes de estado */
 var v39ContinuousUse, v39ContinuousCan;
@@ -1525,8 +1523,8 @@ function v39Install() {
         const rituals = { 'White Dragon Ritual': 'Paladin of White Dragon', 'Black Illusion Ritual': 'Relinquished', "Doriado's Blessing": 'Elemental Mistress Doriado', 'Final Ritual of the Ancients': 'Reshef the Dark Being', 'Incandescent Ordeal': 'Legendary Flame Lord', 'Synthesis Spell': 'Lycanthrope', 'Emblem of the Awakening': 'Cu Chulainn the Awakened', "Shinato's Ark": 'Shinato, King of a Higher Plane', 'Contract with the Dark Master': 'Dark Master - Zorc', 'Beastly Mirror Ritual': "Fiend's Mirror" };
         const names = new Set([...spells, ...monsters, ...Object.keys(rituals), 'Call of the Mummy']);
         const partial = new Set(['Monster Gate', 'Dimension Distortion', 'Crystal Promise', 'Over Destiny', 'Zombie Master', 'Fire Trooper', ...Object.keys(rituals), 'Call of the Mummy', ...Object.keys(chrysalis), 'Hero Kid', 'Treeborn Frog', 'Elemental HERO Phoenix Enforcer']);
-        function mark(c) { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = (yield* _m(partial, "has", c.name)); if ((yield* _m(spells, "has", c.name))) {
+        function mark(c) { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = ((partial).has(c.name)); if (((spells).has(c.name))) {
             c.key = 'auto2'; c.autoGX = ['v39spell'];
         } else if (c.name === 'Call of the Mummy') {
             c.key = 'auto2'; c.autoGX = ['continuous'];
@@ -1534,9 +1532,9 @@ function v39Install() {
             c.key = 'ritual'; delete c.autoGX; ritualRecipes[rituals[c.name]] = c.name;
         } else {
             c.key = c.name === 'Arsenal Summoner' ? 'flip39' : 'v39monster'; delete c.autoGX;
-        } return c; }).call(this)); } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
+        } return c; } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === 'pending') added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === 'pending') added++; (mark(c)); }
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); };
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true, viewer = n) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { if (x == null)
                 return []; let obj = typeof x === 'object', id = obj ? x.id : x; return (yield* v125Call([f, undefined], [(window.v372View == null ? undefined : (yield* v125Call([window.v372View, window, "v372View"], [(yield* _c(C, id)), z, x]))) ?? (yield* _c(C, id)), x])) ? [{ n, z, i, id, hidden: obj && x.down !== false && n !== viewer }] : []; }).call(this)); }]))); }).apply(this, v125Args)); };
@@ -1675,8 +1673,8 @@ function v39Install() {
         registerEffect(aiTurnEffects, hookNames(), function* () { if (duel && !duel.over && duel.turn === 1)
                 for (let i = 0; i < 5 && !duel.over; i++) if ((yield* _c(v39ContinuousCan, 1, i)))
                         (yield* _c(v39ContinuousUse, 1, i)); return (yield []); });
-        let pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.9 · ' + (yield* _m(embeddedCatalog.length, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v39Install();
 /* V3.10 — explicit card rules, shared state transitions, no text-only effects */
 function v310Tribute(n, i) { /*v125*/ return v125Dispatch((function* () { if (!P(n).projectingExchange && window.exchangeCost) {
@@ -1697,12 +1695,12 @@ function v310Install() {
         const names = new Set([...spellNames, ...trapNames, ...ignNames, ...monNames]), stNames = new Set([...spellNames, ...trapNames]), ign = new Set(ignNames);
         // Complex timing, replacement effects, missing archetype mechanics and simplified AI remain partial.
         const complete = new Set(['Ante', 'Jade Insect Whistle', 'Dark Designator', 'Primal Seed', 'Snipe Hunter', 'Ceremonial Bell', 'Des Mosquito', 'Decayed Commander']);
-        function mark(c) { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(complete, "has", c.name)); c.key = (yield* _m(stNames, "has", c.name)) ? 'auto2' : 'v310monster'; if ((yield* _m(stNames, "has", c.name)))
+        function mark(c) { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((complete).has(c.name)); c.key = ((stNames).has(c.name)) ? 'auto2' : 'v310monster'; if (((stNames).has(c.name)))
             c.autoGX = ['v310'];
-        else delete c.autoGX; return c; }).call(this)); } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
+        else delete c.autoGX; return c; } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === 'pending') added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === 'pending') added++; (mark(c)); }
         const mask = (n, o) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(o, "map", t => { /*v125*/ return v125Dispatch((function* () { return (({ ...t, hidden: (t.z === 'field' || t.z === 'st') && t.n !== n && (yield* _c(P, t.n))[t.z][t.i]?.down !== false })); }).call(this)); }))); }).call(this)); };
         const pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, (yield* _c(mask, n, o)), opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, body = c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(isBody, c))); }).call(this)); }, face = (c, m) => !m.down;
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true, viewer = n) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { if (x == null)
@@ -2089,8 +2087,8 @@ function v310Install() {
             } return (yield []); });
         registerEffect(aiTurnEffects, hookNames("Elemental HERO Bubbleman"), function* () { if (duel && !duel.over && duel.turn === 1 && (yield* _c(P, 1)).hand.length === 1 && (yield* _c(C, (yield* _c(P, 1)).hand[0])).name === 'Elemental HERO Bubbleman' && (yield* _c(space, 1)))
                 (yield* _c(summon, 1, 0, 'atk', [], true)); return (yield []); });
-        let pending = (yield* _m(baseIds, "filter", id => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, (yield* _c(C, id)))) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.10 · ' + (yield* _m(embeddedCatalog.length, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v310Install();
 // V3.11: new effects use the existing duel, targeting and AI interfaces.
 function v311Install() {
@@ -2101,12 +2099,12 @@ function v311Install() {
         const specialTraps = new Set(['Dark Mirror Force', 'Adhesion Trap Hole', 'Drop Off', 'Dark Coffin', "Kozaky's Self-Destruct Button"]), cont = new Set(['The Eye of Truth', 'Respect Play', 'Final Attack Orders', 'Dragon Capture Jar', 'Dangerous Machine Type-6']);
         const st = new Set([...spells, ...(yield* _m(traps, "filter", x => { /*v125*/ return v125Dispatch((function* () { return (!(yield* _m(specialTraps, "has", x))); }).call(this)); }))]), names = new Set([...spells, ...traps, ...mons]);
         const full = new Set(['Respect Play', 'Neo Space Pathfinder', 'Bombardment Beetle', 'Dark Scorpion - Cliff the Trap Remover', 'Dark Scorpion - Gorg the Strong', 'Dark Scorpion - Meanae the Thorn']);
-        function mark(c) { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(st, "has", c.name)) ? 'auto2' : (yield* _m(specialTraps, "has", c.name)) ? 'v311trap' : 'v311monster'; if ((yield* _m(st, "has", c.name)))
+        function mark(c) { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((st).has(c.name)) ? 'auto2' : ((specialTraps).has(c.name)) ? 'v311trap' : 'v311monster'; if (((st).has(c.name)))
             c.autoGX = ['v311'];
-        else delete c.autoGX; return c; }).call(this)); } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
+        else delete c.autoGX; return c; } (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
         for (let c of cards.values()) {
-            if ((yield* _m(names, "has", c.name)) && (yield* _c(nextStatus, c)) === 'pending') added++; (yield* _c(mark, c)); }
+            if (((names).has(c.name)) && (nextStatus(c)) === 'pending') added++; (mark(c)); }
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { if (x == null)
                 return []; let id = typeof x === 'object' ? x.id : x, c = (yield* _c(C, id)); return c && (yield* v125Call([f, undefined], [(window.v372View == null ? undefined : (yield* v125Call([window.v372View, window, "v372View"], [c, z, x]))) ?? c, x])) ? [{ n, z, i, id, hidden: typeof x === 'object' && x.down !== false }] : []; }).call(this)); }]))); }).apply(this, v125Args)); };
         const faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, sts = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'st'))); }).call(this)); }, all = (z) => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, z)), ...(yield* _c(items, 1, z))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i;
@@ -2347,8 +2345,8 @@ function v311Install() {
                     o = (yield* _c(items, n, 'grave', c => { /*v125*/ return v125Dispatch((function* () { return (c.name === 'Samsara Lotus' && (yield* _c(legal, n, c))); }).call(this)); })); }
             } if (!duel.over)
                 (yield [n]); });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.11 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v311Install();
 // V3.12: explicit rule handlers, compatible with original single-file engine.
 function v312Install() {
@@ -2358,13 +2356,13 @@ function v312Install() {
         const mons = ['D.D. Warrior', 'Neo-Spacian Grand Mole', 'Mystical Knight of Jackal', 'Inferno Hammer', 'Dice Jar', 'Night Assailant', 'Possessed Dark Soul', 'Batteryman Micro-Cell', 'Bubonic Vermin', 'Des Volstgalph', 'Cyber Raider', 'Aussa the Earth Charmer', 'Eria the Water Charmer', 'Hiita the Fire Charmer', 'Wynn the Wind Charmer', 'D.D. Guide', 'Ancient Gear', 'Hannibal Necromancer'];
         const continuous = new Set(['Magic Reflector' /* removed below */, 'Kishido Spirit', 'Continuous Destruction Punch', 'Swords of Concealing Light', 'Precious Cards from Beyond', ...(yield* _m(traps, "filter", x => x !== 'Rainbow Life'))]);
         (yield* _m(continuous, "delete", 'Magic Reflector')); const st = new Set([...spells, ...traps]), names = new Set([...st, ...mons]), full = new Set(['Dice Jar', 'The Secret of the Bandit', 'Ancient Gear']);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(st, "has", c.name)) ? 'auto2' : ((yield* _m(['Dice Jar', 'Night Assailant', 'Batteryman Micro-Cell', 'Bubonic Vermin', ...Object.keys(charmers)], "includes", c.name)) ? 'flip2:v312' : 'v312monster'); if ((yield* _m(st, "has", c.name)))
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((st).has(c.name)) ? 'auto2' : (((['Dice Jar', 'Night Assailant', 'Batteryman Micro-Cell', 'Bubonic Vermin', ...Object.keys(charmers)]).includes(c.name)) ? 'flip2:v312' : 'v312monster'); if (((st).has(c.name)))
             c.autoGX = ['v312'];
-        else delete c.autoGX; return c; }).call(this)); }; const charmers = { 'Aussa the Earth Charmer': 'EARTH', 'Eria the Water Charmer': 'WATER', 'Hiita the Fire Charmer': 'FIRE', 'Wynn the Wind Charmer': 'WIND' };
+        else delete c.autoGX; return c; }; const charmers = { 'Aussa the Earth Charmer': 'EARTH', 'Eria the Water Charmer': 'WATER', 'Hiita the Fire Charmer': 'FIRE', 'Wynn the Wind Charmer': 'WIND' };
         (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
-        for (let c of cards.values()) if ((yield* _m(names, "has", c.name))) {
-                if ((yield* _c(nextStatus, c)) === 'pending') added++; (yield* _c(mark, c)); }
+        for (let c of cards.values()) if (((names).has(c.name))) {
+                if ((nextStatus(c)) === 'pending') added++; (mark(c)); }
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { if (x == null)
                 return []; let id = typeof x === 'object' ? x.id : x, c = (yield* _c(C, id)); return c && (yield* v125Call([f, undefined], [(window.v372View == null ? undefined : (yield* v125Call([window.v372View, window, "v372View"], [c, z, x]))) ?? c, x])) ? [{ n, z, i, id, hidden: typeof x === 'object' && x.down !== false }] : []; }).call(this)); }]))); }).apply(this, v125Args)); };
         const fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, sts = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'st'))); }).call(this)); }, all = z => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, z)), ...(yield* _c(items, 1, z))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, valid = t => { /*v125*/ return v125Dispatch((function* () { return (t && (((yield* _c(obj, t))?.id ?? (yield* _c(obj, t))) === t.id)); }).call(this)); }, mask = (n, o) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(o, "map", t => ({ ...t, hidden: t.n !== n && t.hidden })))); }).call(this)); }, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, (yield* _c(mask, n, o)), opt))); }).apply(this, v125Args)); }, face = (n, name) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(faces, n, c => c.name === name)).length > 0); }).call(this)); };
@@ -2641,8 +2639,8 @@ function v312Install() {
         // Mark flip summons explicitly (legacy human/AI paths).
         registerEffect(plusSummonedEffects, hookNames(), function* (n, m, kind, from) { let r = (yield [n, m, kind, from]); if (m && kind === 'flip')
                 m.v312Normal = duel.round; return r; });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.12 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v312Install();
 // V3.13: counter families, linked continuous effects and hand limit.
 function v313Install() {
@@ -2653,12 +2651,12 @@ function v313Install() {
         const continuous = new Set(['Venom Swamp', '"A" Cell Breeding Device', 'Cloudian Squall', 'Infinite Cards', 'Shadow Spell', 'Spellbinding Circle', 'Shattered Axe', 'Enervating Mist']);
         const linked = new Set(['Shadow Spell', 'Spellbinding Circle', 'Shattered Axe']);
         const st = new Set([...spells, ...traps]), names = new Set([...st, ...mons]), full = new Set(['Venom Serpent', 'Venom Snake', 'Venom Boa', 'Corruption Cell "A"', 'Cloudian Squall', 'Venom Burn', 'Updraft']);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(st, "has", c.name)) ? 'auto2' : c.name === 'Alien Grey' ? 'flip2:v313' : 'v313monster'; if ((yield* _m(st, "has", c.name)))
-            c.autoGX = ['v313']; return c; }).call(this)); };
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((st).has(c.name)) ? 'auto2' : c.name === 'Alien Grey' ? 'flip2:v313' : 'v313monster'; if (((st).has(c.name)))
+            c.autoGX = ['v313']; return c; };
         (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
-        for (let c of cards.values()) if ((yield* _m(names, "has", c.name))) {
-                if ((yield* _c(nextStatus, c)) === 'pending') added++; (yield* _c(mark, c)); }
+        for (let c of cards.values()) if (((names).has(c.name))) {
+                if ((nextStatus(c)) === 'pending') added++; (mark(c)); }
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* v125Call(v125Member((yield* _c(P, n))[z], "flatMap"), [(m, i) => { /*v125*/ return v125Dispatch((function* () { if (m == null)
                 return []; let id = m.id ?? m; let view = z === 'field' && m.v370Attr ? { ...(yield* _c(C, id)), attribute: m.v370Attr } : (yield* _c(C, id)); return (yield* v125Call([f, undefined], [(window.v372View == null ? undefined : (yield* v125Call([window.v372View, window, "v372View"], [view, z, m]))) ?? view, m])) ? [{ n, z, i, id, hidden: z === 'field' && m.down && n !== 0 }] : []; }).call(this)); }]))); }).apply(this, v125Args)); };
         const fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (t, v) => t && v && t.n === v.n && t.z === v.z && t.i === v.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, (yield* _m(o, "map", t => { /*v125*/ return v125Dispatch((function* () { return (({ ...t, hidden: t.n !== n && t.z === 'field' && (yield* _c(obj, t)).down })); }).call(this)); })), opt))); }).apply(this, v125Args)); }, face = (n, name) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(faces, n, c => c.name === name)).length > 0); }).call(this)); }, has = name => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(face, 0, name)) || (yield* _c(face, 1, name))); }).call(this)); }, addCount = (m, k, v) => { m[k] = (m[k] || 0) + v; }, active = (x) => { /*v125*/ return v125Dispatch((function* () { return (x && x.down === false && ((yield* _c(C, x.id)).kind !== 'trap' || !(yield* _c(aTrapNegated, (yield* _c(C, x.id)))))); }).call(this)); }, links = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _m(duel.p, "flatMap", p => p.st)), "filter", x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(active, x)) && x.v313Link === m.uid); }).call(this)); }))); }).call(this)); }, lock = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(links, m)), "some", x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(['Shadow Spell', 'Spellbinding Circle'], "includes", (yield* _c(C, x.id)).name))); }).call(this)); }))); }).call(this)); }, allCounters = ['v313Venom', 'v313A', 'v313Fog', 'nextCounter', 'v37Counter', 'v310Counters', 'v312Reflect', 'v318Ice', 'v38Count', 'v322Counter', 'v325Cat', 'v326Clock', 'v317Balloon', 'v368SM'];
@@ -2863,8 +2861,8 @@ function v313Install() {
         registerEffect(detailEffects, hookNames(), function* () { let html = (yield []); if (!duel || !selected || !(yield* _m(['own', 'enemy'], "includes", selected.loc)))
                 return html; let m = (yield* _c(P, selected.loc === 'own' ? 0 : 1)).field[selected.i]; if (!m || m.down)
                 return html; let chips = (yield* _m([['Venom', m.v313Venom], ['A', m.v313A], ['Fog', m.v313Fog]], "filter", x => x[1] > 0)); return html + (chips.length ? '<p>Marcadores: ' + (yield* _m((yield* _m(chips, "map", ([k, v]) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(esc, k)) + ': ' + v); }).call(this)); })), "join", ' · ')) + '</p>' : ''); });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.13 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v313Install();
 // V3.14: ignition, movement, conditional traps, and reusable targets.
 function v314Install() {
@@ -2875,12 +2873,12 @@ function v314Install() {
         const passive = ['Otohime', 'Mezuki', 'Destiny HERO - Malicious', 'Volcanic Shell']; const names = new Set([...spells, ...traps, ...ignition, ...passive]), st = new Set([...spells, ...traps]);
         // All new effect implementations retain a partial label unless independent of timing/interaction gaps.
         const full = new Set(['Blasting the Ruins', 'Destruction of Destiny', "Fruits of Kozaky's Studies", 'Rampaging Rhynos']);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(st, "has", c.name)) ? 'auto2' : (yield* _m(['Medusa Worm', 'Royal Keeper', '8-Claws Scorpion'], "includes", c.name)) ? 'flip2:v314' : 'v314monster'; if ((yield* _m(st, "has", c.name)))
-            c.autoGX = ['v314']; return c; }).call(this)); };
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((st).has(c.name)) ? 'auto2' : ((['Medusa Worm', 'Royal Keeper', '8-Claws Scorpion']).includes(c.name)) ? 'flip2:v314' : 'v314monster'; if (((st).has(c.name)))
+            c.autoGX = ['v314']; return c; };
         (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); let added = 0;
-        for (let c of cards.values()) if ((yield* _m(names, "has", c.name))) {
-                if ((yield* _c(nextStatus, c)) === 'pending') added++; (yield* _c(mark, c)); }
+        for (let c of cards.values()) if (((names).has(c.name))) {
+                if ((nextStatus(c)) === 'pending') added++; (mark(c)); }
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(m, i) => { /*v125*/ return v125Dispatch((function* () { if (m == null)
                 return []; let id = m.id ?? m, c = (yield* _c(C, id)); return c && (yield* v125Call([f, undefined], [(window.v372View == null ? undefined : (yield* v125Call([window.v372View, window, "v372View"], [c, z, m]))) ?? c, m])) ? [{ n, z, i, id, hidden: (z === 'field' || z === 'st') && m.down !== false && n !== 0 }] : []; }).call(this)); }]))); }).apply(this, v125Args)); };
         const fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, sts = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'st'))); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, sacs = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(aAny, 'Mask of Restrict')) ? [] : (yield* _m((yield* _c(fields, n)), "filter", t => { /*v125*/ return v125Dispatch((function* () { return (!(yield* _c(obj, t)).noTribute); }).call(this)); }))); }).call(this)); }, fieldName = (n, name) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(faces, n, c => c.name === name)).length > 0); }).call(this)); };
@@ -3132,8 +3130,8 @@ function v314Install() {
                 let i = (yield* _m((yield* _c(P, 1)).grave, "findIndex", (id, i) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(graveTargets, 1, i)).length); }).call(this)); }));
                 if (i >= 0) (yield* _c(graveUse, 1, i));
             } return (yield []); });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.14 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v314Install();
 // V3.15: Spirits, summon responses, Spell Counters, and targeted ignition.
 function v315Install() {
@@ -3147,12 +3145,12 @@ function v315Install() {
         const names = new Set([...spirits, ...noTrap, ...responses, ...ign, ...spells, ...traps, ...misc]), manualST = new Set([...spells, ...traps]);
         // Full labels limited to simple isolated mechanics. All other effects retain partial classification.
         const full = new Set(['Rare Metal Dragon', '3-Hump Lacooda']);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(manualST, "has", c.name)) ? 'auto2' : c.name === 'Magical Plant Mandragola' ? 'flip2:v315' : 'v315monster'; if ((yield* _m(manualST, "has", c.name)))
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((manualST).has(c.name)) ? 'auto2' : c.name === 'Magical Plant Mandragola' ? 'flip2:v315' : 'v315monster'; if (((manualST).has(c.name)))
             c.autoGX = ['v315']; if (c.name === 'End of the World') {
             c.key = 'ritual'; delete c.autoGX; ritualRecipes['Demise, King of Armageddon'] = c.name; ritualRecipes['Ruin, Queen of Oblivion'] = c.name;
-        } return c; }).call(this)); }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
-        for (let c of cards.values()) (yield* _c(mark, c));
+        } return c; }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
+        for (let c of cards.values()) (mark(c));
         const name = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (m, i) => { /*v125*/ return v125Dispatch((function* () { return (m != null && (yield* _c(C, m.id ?? m)) && (yield* _c(f, (yield* _c(C, m.id ?? m)), m)) ? [{ n, z, i, id: m.id ?? m, hidden: (z === 'field' || z === 'st') && m.down !== false && n !== 0 }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, sacs = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(aAny, 'Mask of Restrict')) ? [] : (yield* _m((yield* _c(fields, n)), "filter", t => { /*v125*/ return v125Dispatch((function* () { return (!(yield* _c(obj, t)).noTribute); }).call(this)); }))); }).call(this)); }, self = (n, m) => { /*v125*/ return v125Dispatch((function* () { return ([{ n, z: 'self', i: (yield* _m((yield* _c(P, n)).field, "indexOf", m)), id: m.id }]); }).call(this)); };
         const isSpirit = c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(spirits, "includes", c?.name))); }).call(this)); }, counterKey = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(['Royal Magical Library', 'Frequency Magician', 'Skilled Dark Magician', 'Skilled White Magician'], "includes", (yield* _c(name, m)))) ? 'v37Counter' : (yield* _m(['Breaker the Magical Warrior', 'Hannibal Necromancer'], "includes", (yield* _c(name, m)))) ? 'nextCounter' : null); }).call(this)); }, count = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(faces, n)), "reduce", (a, t) => { /*v125*/ return v125Dispatch((function* () { return (a + ((yield* _c(obj, t))[(yield* _c(counterKey, (yield* _c(obj, t))))] || 0)); }).call(this)); }, 0))); }).call(this)); };
         function spend(n, k) { /*v125*/ return v125Dispatch((function* () { if ((yield* _c(count, n)) < k)
@@ -3360,8 +3358,8 @@ function v315Install() {
                 return html; let m = (yield* _c(P, selected.loc === 'own' ? 0 : 1)).field[selected.i]; if (m && !m.down && (yield* _c(name, m)) === 'Royal Magical Library')
                 html += '<p>Marcadores mágicos: ' + (m.v37Counter || 0) + '/3</p>'; if (m && !m.down && (yield* _c(name, m)) === 'B.E.S. Big Core')
                 html += '<p>Marcadores: ' + (m.v310Counters || 0) + '</p>'; return html; });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.15 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v315Install();
 // V3.16 — selectable effects, control, battle triggers and ritual classification.
 function v316Install() {
@@ -3375,13 +3373,13 @@ function v316Install() {
         const names = new Set([...flip, ...Object.keys(skilled), ...Object.keys(handTypes), ...spells, ...battleMons, ...recovery, ...position, 'Exodia the Forbidden One']); const full = new Set(['Exodia the Forbidden One']);
         const ritualNames = ['Chakra', 'Skull Guardian', 'Hungry Burger', 'Magician of Black Chaos', 'Black Luster Soldier', 'Zera the Mant', 'Crab Turtle', 'Garma Sword', "Fiend's Mirror", 'Javelin Beetle', 'Performance of Sword', 'Dokurorider', 'The Masked Beast', 'Fortress Whale', 'Super War-Lion'];
         const normalRitual = new Set((yield* _m(ritualNames, "filter", n => { /*v125*/ return v125Dispatch((function* () { let c = (yield* _m([...cards.values()], "find", x => x.name === n)), s = (yield* _m([...cards.values()], "find", x => x.name === ritualRecipes[n])); return c && s?.key === 'ritual'; }).call(this)); })));
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if ((yield* _m(normalRitual, "has", c?.name))) {
+        const mark = c => { if (((normalRitual).has(c?.name))) {
             c.manual = false; c.playable = true; delete c.key; delete c.partialGX; return c;
-        } if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(spells, "includes", c.name)) ? 'auto2' : (yield* _m(flip, "includes", c.name)) ? 'flip2:v316' : 'v316monster'; if ((yield* _m(spells, "includes", c.name)))
-            c.autoGX = ['v316']; return c; }).call(this)); };
+        } if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((spells).includes(c.name)) ? 'auto2' : ((flip).includes(c.name)) ? 'flip2:v316' : 'v316monster'; if (((spells).includes(c.name)))
+            c.autoGX = ['v316']; return c; };
         registerEffect(nextStatusEffects, hookNames(), function* (c) { return (yield* _m(normalRitual, "has", c.name)) && !c.manual ? 'normal' : (yield [c]); });
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const name = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: z === 'field' && x.down && n !== 0 }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, valid = t => { /*v125*/ return v125Dispatch((function* () { return (t && ((yield* _c(obj, t))?.id ?? (yield* _c(obj, t))) === t.id); }).call(this)); }, canControl = m => { /*v125*/ return v125Dispatch((function* () { return (m && !(window.v3104ControlImmune == null ? undefined : (yield* v125Call([window.v3104ControlImmune, window, "v3104ControlImmune"], [m])))); }).call(this)); };
         function special(...v125Args) { /*v125*/ return v125DispatchFactory(() => (function* (n, t, pos = 'atk') { if (!(yield* _c(valid, t)) || !(yield* _c(room, n)) || !(yield* _c(legal, n, (yield* _c(C, t.id)))))
             return null; let p = (yield* _c(P, t.n)), id = (yield* _m(p[t.z], "splice", t.i, 1))[0], m = (yield* _c(gxPut, n, id, pos, t.z)); if (!m)
@@ -3535,8 +3533,8 @@ function v316Install() {
                         for (let j = 0; j < 5; j++) if ((yield* _c(P, k)).st[j] && !duel.over)
                                 (yield* _c(destroyST, k, j));
             } });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.16 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v316Install();
 // V3.17 — phase events, Crystal Beast support and conditional effects.
 function v317Install() {
@@ -3545,10 +3543,10 @@ function v317Install() {
         const cont = new Set(['Needle Wall', 'Blind Destruction', 'Ominous Fortunetelling', 'Wall of Revealing Light', 'Cyber Summon Blaster', "Harpies' Hunting Ground"]);
         const mons = ['Coach Goblin', 'Balloon Lizard', 'Cyber Archfiend', 'The Agent of Wisdom - Mercury', 'Twin-Headed Behemoth', 'Sinister Serpent', 'Gravi-Crush Dragon', 'Fossil Dyna Pachycephalo', 'Dark Grepher'];
         const names = new Set([...spells, ...mons]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = c.name !== 'Coach Goblin'; c.key = (yield* _m(spells, "includes", c.name)) ? 'auto2' : 'v317monster'; if ((yield* _m(spells, "includes", c.name)))
-            c.autoGX = ['v317']; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = c.name !== 'Coach Goblin'; c.key = ((spells).includes(c.name)) ? 'auto2' : 'v317monster'; if (((spells).includes(c.name)))
+            c.autoGX = ['v317']; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const name = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && x.down && n !== 0 }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, crystal = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'st', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _m(c.name, "startsWith", 'Crystal Beast '))); }).call(this)); }))); }).call(this)); }, hand = (n, loc, i, f) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(items, n, 'hand', f)), "filter", t => loc !== 'hand' || t.i !== i))); }).call(this)); }, die = () => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(v3124Dice, 1))[0]); }).call(this)); };
         const drawN = (n, num) => { /*v125*/ return v125Dispatch((function* () { (yield* _c(v3126DrawMany, n, num)); }).call(this)); };
         const chooseNumber = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, title, min, max, def = min) { if (n !== 0)
@@ -3742,8 +3740,8 @@ function v317Install() {
         registerEffect(detailEffects, hookNames("Balloon Lizard"), function* () { let html = (yield []); if (!duel || !selected || !(yield* _m(['own', 'enemy'], "includes", selected.loc)))
                 return html; let m = (yield* _c(P, selected.loc === 'own' ? 0 : 1)).field[selected.i]; if (m && !m.down && (yield* _c(name, m)) === 'Balloon Lizard')
                 html += '<p>Marcadores: ' + (m.v317Balloon || 0) + '</p>'; return html; });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.17 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v317Install();
 // V3.18 — battle triggers, delayed destruction, Ice Counters and deck effects.
 function v318Install() {
@@ -3751,10 +3749,10 @@ function v318Install() {
         const magic = ['Double Attack', 'Array of Revealing Light'], traps = ['Conscription', 'Good Goblin Housekeeping', 'Fire Darts', 'Minefield Eruption', "Hard-sellin' Zombie"], stNames = new Set([...magic, ...traps]);
         const mons = ['Cold Enchanter', 'Elemental HERO Stratos', 'Atomic Firefly', 'Grave Ohja', 'Dark Scorpion - Chick the Yellow', 'Great Phantom Thief', 'Legacy Hunter', 'Tyler the Great Warrior', "Gravekeeper's Vassal", 'Swordsman from a Distant Land', 'Zone Eater', 'Steel Scorpion', 'D.D. Scout Plane', 'D.D. Survivor', 'Stealthroid'];
         const names = new Set([...stNames, ...mons]), full = new Set(['Fire Darts', 'Double Attack', 'Cold Enchanter', 'Good Goblin Housekeeping', 'Minefield Eruption']);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name)); c.key = (yield* _m(stNames, "has", c.name)) ? 'auto2' : 'v318monster'; if ((yield* _m(stNames, "has", c.name)))
-            c.autoGX = ['v318']; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name)); c.key = ((stNames).has(c.name)) ? 'auto2' : 'v318monster'; if (((stNames).has(c.name)))
+            c.autoGX = ['v318']; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const name = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && x.down && n !== 0 }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, allST = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, 'st')), ...(yield* _c(items, 1, 'st'))]); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, active = (n, cn) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(P, n)).st, "filter", x => { /*v125*/ return v125Dispatch((function* () { return (x && !x.down && (yield* _c(name, x)) === cn && ((yield* _c(C, x.id)).kind !== 'trap' || !(yield* _c(aTrapNegated, (yield* _c(C, x.id)))))); }).call(this)); }))); }).call(this)); };
         const drawN = (n, k) => { /*v125*/ return v125Dispatch((function* () { (yield* _c(v3126DrawMany, n, k)); }).call(this)); };
         const die = () => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(v3124Dice, 1))[0]); }).call(this)); };
@@ -3901,8 +3899,8 @@ function v318Install() {
         registerEffect(detailEffects, hookNames(), function* () { let s = (yield []); if (!duel || !selected || !(yield* _m(['own', 'enemy'], "includes", selected.loc)))
                 return s; let m = (yield* _c(P, selected.loc === 'own' ? 0 : 1)).field[selected.i]; if (m && !m.down && m.v318Ice)
                 s += '<p>Marcadores de gelo: ' + m.v318Ice + '</p>'; return s; });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.18 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v318Install();
 // V3.19 — LV evolution, hand summons, battle-triggered recovery and new spells.
 function v319Install() {
@@ -3911,11 +3909,11 @@ function v319Install() {
         const hands = ['Gilasaurus', 'Guardian of Order', 'Evil HERO Infernal Prodigy', 'Armed Dragon LV10'];
         const monsters = [...insects, ...armed, ...(yield* _m(hands, "slice", 0, 3)), 'Fox Fire', 'Destiny HERO - Fear Monger', 'Cyber Ouroboros', 'Helpoemer', 'Spirit Ryu', 'Harpie Lady Sisters'];
         const st = ['Level Up!', 'Ritual Foregone', 'Light of Judgment', 'Virus Cannon']; const names = new Set([...monsters, ...st]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(st, "includes", c.name)) ? 'auto2' : 'v319monster'; if ((yield* _m(st, "includes", c.name)))
-            c.autoGX = ['v319']; if ((yield* _m(['Armed Dragon LV7', 'Armed Dragon LV10', 'Harpie Lady Sisters'], "includes", c.name)))
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((st).includes(c.name)) ? 'auto2' : 'v319monster'; if (((st).includes(c.name)))
+            c.autoGX = ['v319']; if (((['Armed Dragon LV7', 'Armed Dragon LV10', 'Harpie Lady Sisters']).includes(c.name)))
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const nm = x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, x?.id))?.name); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && n !== 0 && x.down !== false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, a, opt = false) { return ((yield* _c(v32Pick, n, s, a, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i;
         const legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c && c.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); };
         function send(n, m) { /*v125*/ return v125Dispatch((function* () { let p = (yield* _c(P, n)), i = (yield* _m(p.field, "indexOf", m)); if (i < 0)
@@ -4099,8 +4097,8 @@ function v319Install() {
                 return false; let r = (yield [n, h, pos, chosen, sp]); return r; });
         registerEffect(gxEndEffects, hookNames(), function* (n) { let r = (yield [n]); if (!duel.over && (yield* _c(P, n)).v319Prodigy === duel.round) {
                 delete (yield* _c(P, n)).v319Prodigy; (yield* _c(draw, n)); } return r; });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.19 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v319Install();
 // V3.20 — effects implemented on actual duel events, preserving the V3.19 catalog.
 function v320Install() {
@@ -4111,11 +4109,11 @@ function v320Install() {
         const names = new Set([...trib, ...Object.keys(recover), ...Object.keys(handAttr), ...st, 'King of the Skull Servants', 'Infernal Dragon', 'Vampire Baby', 'Canyon']);
         // Canyon is a field spell.
         (yield* _m(st, "push", 'Canyon'));
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(st, "includes", c.name)) ? 'auto2' : 'v320monster'; if ((yield* _m(st, "includes", c.name)))
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((st).includes(c.name)) ? 'auto2' : 'v320monster'; if (((st).includes(c.name)))
             c.autoGX = ['v320']; if (c.name in handAttr)
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const nm = x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, x?.id))?.name); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && n !== 0 && x.down !== false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, a, opt = false) { return ((yield* _c(v32Pick, n, s, a, opt))); }).apply(this, v125Args)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, allST = () => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m([0, 1], "flatMap", k => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, k, 'st'))); }).call(this)); }))); }).call(this)); }, allEnemy = n => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 1 - n, 'field')), ...(yield* _c(items, 1 - n, 'st'))]); }).call(this)); };
         const legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, skull = c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(['Skull Servant', 'King of the Skull Servants', 'The Lady in Wight'], "includes", c?.name))); }).call(this)); };
         function special(...v125Args) { /*v125*/ return v125DispatchFactory(() => (function* (t, n = t.n, pos = 'atk', allow = false) { let p = (yield* _c(P, t.n)); if (!(yield* _c(room, n)) || !(yield* _c(maxSummonAllowed, n, t.id)) || p[t.z][t.i] !== t.id || (!allow && !(yield* _c(legal, n, (yield* _c(C, t.id))))))
@@ -4297,8 +4295,8 @@ function v320Install() {
         // Trap activations via aActivate; legacy battle/counter traps are not all dispatched here.
         registerEffect(aActivateEffects, hookNames("Chain Burst"), function (proceed, n, loc, i, choice) { /*v125*/ return v125Dispatch((function* () { let c = (yield* _c(C, loc === 'hand' ? (yield* _c(P, n)).hand[i] : (yield* _c(P, n)).st[i]?.id)), count = (yield* _m([0, 1], "reduce", (s, k) => { /*v125*/ return v125Dispatch((function* () { return (s + (yield* _c(items, k, 'st', (x, y) => { /*v125*/ return v125Dispatch((function* () { return (x.name === 'Chain Burst' && !y.down && !(yield* _c(aTrapNegated, x))); }).call(this)); })).length); }).call(this)); }, 0)), r = (yield* _c(proceed, n, loc, i, choice)); if (!window.v3122TrapEvent && r && c?.kind === 'trap' && count && !duel.over)
                 (yield* _c(effectDamage, n, 1000 * count)); return r; }).call(this)); });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.20 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v320Install();
 // V3.21 — combat, counters, equipment, and linked resurrection.
 function v321Install() {
@@ -4306,10 +4304,10 @@ function v321Install() {
         const guardians = ['Suijin', 'Sanga of the Thunder', 'Kazejin'], counters = { 'Magical Marionette': 200, 'Mythical Beast Cerberus': 500 }; const equip = ['Amulet of Ambition', 'Cyclone Blade', 'Metalmorph', 'Crystal Release'];
         const revive = ['Birthright', 'Miraculous Descent', 'Release from Stone']; const spells = [...equip, ...revive, 'Checkmate', 'Mirage of Nightmare'];
         const names = new Set([...guardians, ...Object.keys(counters), 'Reflect Bounder', 'Exarion Universe', 'Submarineroid', 'Necroface', 'Red Ogre', 'Yado Karu', ...spells]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(spells, "includes", c.name)) ? 'auto2' : 'v321monster'; if ((yield* _m(spells, "includes", c.name)))
-            c.autoGX = ['v321']; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((spells).includes(c.name)) ? 'auto2' : 'v321monster'; if (((spells).includes(c.name)))
+            c.autoGX = ['v321']; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (m, i) => { /*v125*/ return v125Dispatch((function* () { return (m != null && (yield* _c(C, m.id ?? m)) && (yield* _c(f, (yield* _c(C, m.id ?? m)), m)) ? [{ n, z, i, id: m.id ?? m, hidden: (z === 'field' || z === 'st') && n !== 0 && m.down !== false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, allST = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, 'st')), ...(yield* _c(items, 1, 'st'))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, a, opt = false) { return ((yield* _c(v32Pick, n, s, a, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, active = x => { /*v125*/ return v125Dispatch((function* () { return (x && x.down === false && ((yield* _c(C, x.id)).kind !== 'trap' || !(yield* _c(aTrapNegated, (yield* _c(C, x.id)))))); }).call(this)); }, eqs = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(gxEquips, m)), "filter", active))); }).call(this)); }, eqHas = (m, name) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(eqs, m)), "some", x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nm, x)) === name); }).call(this)); })) && (name === 'Metalmorph' || !(yield* _c(aSpellNegated)) && !(yield* _c(aAny, "The Emperor's Holiday")))); }).call(this)); };
         registerPart(hookNames('Magical Marionette'), "ignite", "v321");
         registerEffect(nextIgnOptionsEffects, hookNames('Magical Marionette'), function* (n, m) { if (m.down || duel.over || duel.turn !== n || !(yield* _c(mainPhase)) || (m.v37Counter || 0) < 2)
@@ -4492,8 +4490,8 @@ function v321Install() {
         registerEffect(detailEffects, hookNames(), function* () { let html = (yield []); if (!duel || !selected || !(yield* _m(['own', 'enemy'], "includes", selected.loc)))
                 return html; let m = (yield* _c(P, selected.loc === 'own' ? 0 : 1)).field[selected.i]; if (m && !m.down && Object.hasOwn(counters, (yield* _c(nm, m))))
                 html += '<p>Marcadores mágicos: ' + (m.v37Counter || 0) + '</p>'; return html; });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.21 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v321Install();
 // V3.22 — Gladiator Beast, Six Samurai and B.E.S. playable effects.
 function v322Install() {
@@ -4503,11 +4501,11 @@ function v322Install() {
         const ge = (yield* _m(['Battle Halberd', 'Battle Archfiend Shield', 'Battle Manica', 'Battle Gladius'], "map", x => "Gladiator Beast's " + x)), col = 'Colosseum - Cage of the Gladiator Beasts', grand = 'Grandmaster of the Six Samurai';
         const eq = [...ge, 'Legendary Ebon Steed', 'D - Chain']; const st = [...eq, col, 'Swift Samurai Storm!', 'Double-Edged Sword Technique', 'Backs to the Wall', 'Defensive Tactics', 'Ectoplasmer'];
         const mons = [...gb, ...sam, ...Object.keys(bes), grand, 'Orca Mega-Fortress of Darkness', 'Ancient Gear Engineer']; const names = new Set([...st, ...mons]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(st, "includes", c.name)) ? 'auto2' : 'v322monster'; if ((yield* _m(st, "includes", c.name)))
-            c.autoGX = ['v322']; if ((yield* _m(['Gladiator Beast Spartacus', 'Gladiator Beast Alexander'], "includes", c.name)))
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (const c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((st).includes(c.name)) ? 'auto2' : 'v322monster'; if (((st).includes(c.name)))
+            c.autoGX = ['v322']; if (((['Gladiator Beast Spartacus', 'Gladiator Beast Alexander']).includes(c.name)))
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (const c of cards.values()) (mark(c));
         const nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && n !== 0 && x.down !== false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, allST = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, 'st')), ...(yield* _c(items, 1, 'st'))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, active = x => { /*v125*/ return v125Dispatch((function* () { return (x && x.down === false && ((yield* _c(C, x.id)).kind !== 'trap' || !(yield* _c(aTrapNegated, (yield* _c(C, x.id)))))); }).call(this)); }, isGB = c => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && (yield* _m(c.name, "startsWith", 'Gladiator Beast '))); }).call(this)); }, isSam = c => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && (yield* _m(c.name, "includes", 'Six Samurai'))); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, partner = (n, m) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(faces, n, (c, x) => { /*v125*/ return v125Dispatch((function* () { return (x !== m && (yield* _c(isSam, c)) && c.name !== (yield* _c(nm, m))); }).call(this)); })).length > 0); }).call(this)); }, eqs = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(gxEquips, m)), "filter", x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(active, x)) && ((yield* _c(C, x.id)).kind === 'trap' || !(yield* _c(aAny, "The Emperor's Holiday")))); }).call(this)); }))); }).call(this)); }, hasEq = (m, cn) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(eqs, m)), "some", x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nm, x)) === cn); }).call(this)); }))); }).call(this)); }, fieldActive = cn => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m([...(yield* _c(P, 0)).st, ...(yield* _c(P, 1)).st], "filter", x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(active, x)) && (yield* _c(nm, x)) === cn); }).call(this)); }))); }).call(this)); };
         function send(...v125Args) { /*v125*/ return v125DispatchFactory(() => (function* (n, m, z = 'grave') { let p = (yield* _c(P, n)), i = (yield* _m(p.field, "indexOf", m)); if (i < 0)
             return false; p.field[i] = null; if (z === 'deck' && window.v3119ReturnCleanup)
@@ -4734,8 +4732,8 @@ function v322Install() {
                         if (m?.down) {
                             delete m.v322Tagged; delete m.v322Battled; if (Object.hasOwn(bes, (yield* _c(nm, m)))) delete m.v310Counters;
                         } return (yield []); });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.22 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v322Install();
 // V3.23 — effects, costs, battle and graveyard interactions.
 function v323Install() {
@@ -4746,11 +4744,11 @@ function v323Install() {
         const mons = [...new Set([...Object.keys(handRules), ...ign, 'Mucus Yolk', 'Vennominon the King of Poisonous Snakes', 'Vampire Lord', 'Wulf, Lightsworn Beast', 'Garoth, Lightsworn Warrior', 'The Lady in Wight'])];
         const names = new Set([...mons, ...spells]);
         const restricted = new Set(['The Rock Spirit', 'Aqua Spirit', 'Garuda the Wind Spirit', 'Spirit of Flames', 'Fenrir', 'Cloudian - Storm Dragon', 'Master Monk', 'Judgment Dragon', 'Wulf, Lightsworn Beast']);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(spells, "includes", c.name)) ? 'auto2' : c.name === 'Master Monk' ? 'twice' : 'v323monster'; if ((yield* _m(spells, "includes", c.name)))
-            c.autoGX = ['v323']; if ((yield* _m(restricted, "has", c.name)))
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((spells).includes(c.name)) ? 'auto2' : c.name === 'Master Monk' ? 'twice' : 'v323monster'; if (((spells).includes(c.name)))
+            c.autoGX = ['v323']; if (((restricted).has(c.name)))
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && n !== 0 && x.down !== false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, allST = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, 'st')), ...(yield* _c(items, 1, 'st'))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, hasEq = (m, cn) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(gxEquips, m)), "some", x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nm, x)) === cn); }).call(this)); })) && !(yield* _c(aSpellNegated)) && !(yield* _c(aAny, "The Emperor's Holiday")) && (cn !== 'Cyclon Laser' || (yield* _c(nm, m)) === 'Gradius')); }).call(this)); }, lights = c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(isBody, c)) && (yield* _m(c.name, "includes", 'Lightsworn'))); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); };
         function send(n, m) { /*v125*/ return v125Dispatch((function* () { let p = (yield* _c(P, n)), i = (yield* _m(p.field, "indexOf", m)); if (i < 0)
             return false; if (window.v3138DMOC?.(m)) {
@@ -4956,8 +4954,8 @@ function v323Install() {
                         let a = (yield* _c(P, k)).v320BattleGrave, j = (yield* _m(a, "findIndex", r => r.id === x.id && r.round === duel.round)); if (j >= 0) (yield* _m(a, "splice", j, 1)); } }
             } if (!duel.over)
                 (yield* _c(aEnforce)); return true; }).call(this)); }, true]));
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.23 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v323Install();
 // V3.24 — Union and Cyberdark equipment, support and battle triggers.
 function v324Install() {
@@ -4967,10 +4965,10 @@ function v324Install() {
         };
         const cyber = ['Cyberdark Horn', 'Cyberdark Edge', 'Cyberdark Keel'], extras = ['Union Rider', 'Batteryman C', 'Cave Dragon', 'Volcanic Counter'], spells = ['Roll Out!', 'Formation Union', 'Combination Attack', 'Necklace of Command', 'Nitro Unit', 'Sword of Dark Rites', 'Mokey Mokey Smackdown'];
         const names = new Set([...Object.keys(u), ...cyber, ...extras, ...spells]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(spells, "includes", c.name)) ? 'auto2' : 'v324monster'; if ((yield* _m(spells, "includes", c.name)))
-            c.autoGX = ['v324']; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((spells).includes(c.name)) ? 'auto2' : 'v324monster'; if (((spells).includes(c.name)))
+            c.autoGX = ['v324']; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, isU = c => Object.hasOwn(u, c?.name), room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, space = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).st)) >= 0); }).call(this)); }, main = n => { /*v125*/ return v125Dispatch((function* () { return (!duel.over && duel.turn === n && (yield* _c(mainPhase))); }).call(this)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = false) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && n !== 0 && x.down !== false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 0)), ...(yield* _c(faces, 1))]); }).call(this)); }, allST = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, 'st')), ...(yield* _c(items, 1, 'st'))]); }).call(this)); }, equips = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(gxEquips, m)), "filter", x => x.v324Union || x.v324Cyber))); }).call(this)); }, hasUnion = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _c(equips, m)), "some", x => x.v324Union))); }).call(this)); }, byUid = uid => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m((yield* _m(duel.p, "flatMap", p => p.field)), "find", m => m?.uid === uid))); }).call(this)); }, equipTarget = (cn, c) => { /*v125*/ return v125Dispatch((function* () { let k = u[cn]?.[0]; if (k === 'any')
             return true; return (yield* _m(Array, "isArray", k)) ? (yield* _m(k, "includes", c.name)) : k === 'cyber' ? c.name === 'Cyber Dragon' || c.kind === 'fusion' && (yield* _m(/"Cyber Dragon"/, "test", c.desc || '')) : k === 'samurai' ? (yield* _m(c.name, "includes", 'Six Samurai')) : k === 'Machine' || k === 'Warrior' ? c.race === k : c.name === k; }).call(this)); };
         window.v3128UnionTarget = (...v125Args) => { return v125DispatchFactory(() => function* (cn, c) { return yield* _c(equipTarget, cn, c); }.apply(this, v125Args)); };
@@ -5135,8 +5133,8 @@ function v324Install() {
         registerEffect(aiTurnEffects, hookNames("Armored Cybern"), function* () { if (duel && !duel.over && duel.turn === 1 && (yield* _c(mainPhase)))
                 for (let i = 0; i < 5 && !duel.over; i++) if ((yield* _c(specialCan, 1, i)) && (yield* _c(nm, (yield* _c(P, 1)).st[i])) === 'Armored Cybern' && (yield* _c(faces, 0)).length)
                         (yield* _c(specialUse, 1, i)); return (yield []); });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.24 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v324Install();
 // V3.25 — Special summon procedures, ignition effects, counters and linked monsters.
 function v325Install() {
@@ -5147,11 +5145,11 @@ function v325Install() {
         const restricted = new Set((yield* _m([...handNames], "filter", x => x !== ice)));
         const ign = new Set((yield* _m((yield* _m([...handNames], "filter", x => { /*v125*/ return v125Dispatch((function* () { return (!(yield* _m([az, gate], "includes", x))); }).call(this)); })), "concat", [alch, red, exemplar, archer, gaia, pet, turtle, eagle, athena, doom, cat, mid, ...Object.keys(charms)])));
         const spells = ['Interdimensional Matter Transporter', 'Dark Spirit Art - Greed', 'D - Fortune']; const names = new Set([...handNames, ...ign, ghost, bushi, ...spells]);
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(spells, "includes", c.name)) ? 'auto2' : c.name === jinzo ? 'jinzo' : 'v325monster'; if ((yield* _m(spells, "includes", c.name)))
-            c.autoGX = ['v325']; if ((yield* _m(restricted, "has", c.name)))
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((spells).includes(c.name)) ? 'auto2' : c.name === jinzo ? 'jinzo' : 'v325monster'; if (((spells).includes(c.name)))
+            c.autoGX = ['v325']; if (((restricted).has(c.name)))
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, main = n => { /*v125*/ return v125Dispatch((function* () { return (!duel.over && duel.turn === n && (yield* _c(mainPhase))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(C, x.id ?? x)) && (yield* _c(f, (yield* _c(C, x.id ?? x)), x)) ? [{ n, z, i, id: x.id ?? x, hidden: (z === 'field' || z === 'st') && n !== 0 && x.down !== false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, all = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(faces, 1)), ...(yield* _c(faces, 0))]); }).call(this)); }, fields = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'field'))); }).call(this)); }, st = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 1, 'st')), ...(yield* _c(items, 0, 'st'))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, opt = true) { return ((yield* _c(v32Pick, n, s, o, opt))); }).apply(this, v125Args)); }, yes = (n, s) => { /*v125*/ return v125Dispatch((function* () { return (n !== 0 || (yield* v125Dialog("confirm", [s]))); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c?.kind === 'monster' && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, self = (n, m) => { /*v125*/ return v125Dispatch((function* () { return ([{ n, z: 'self', i: (yield* _m((yield* _c(P, n)).field, "indexOf", m)), id: m.id }]); }).call(this)); }, sac = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(aAny, 'Mask of Restrict')) ? [] : (yield* _c(faces, n, (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.noTribute && (yield* _c(nm, m)) !== bushi && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, match = (c, k) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(isBody, c)) && (c.race === k || c.attribute === k || (yield* _m(c.name, "includes", k)) || k === 'LIGHT Fairy' && c.attribute === 'LIGHT' && c.race === 'Fairy' || k === 'DARK Fiend' && c.attribute === 'DARK' && c.race === 'Fiend')); }).call(this)); };
         let permit = null;
         registerEffect(maxSummonAllowedEffects, hookNames(), function* (n, id) { let cn = (yield* _c(C, id))?.name; return cn !== ghost && (!(yield* _m(restricted, "has", cn)) || permit === id || window.v3100Permit === id) && (yield [n, id]); });
@@ -5410,8 +5408,8 @@ function v325Install() {
                 return s; let m = (yield* _c(P, selected.loc === 'own' ? 0 : 1)).field[selected.i]; if (m && !m.down && (yield* _m([red, exemplar], "includes", (yield* _c(nm, m)))))
                 s += '<p>Marcadores mágicos: ' + (m.v37Counter || 0) + '</p>'; if (m && !m.down && (yield* _c(nm, m)) === cat)
                 s += '<p>Marcadores: ' + (m.v325Cat || 0) + '</p>'; return s; });
-        let pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.25 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v325Install();
 // V3.25b — classic Toon monsters (Toon World itself was already implemented).
 function v325ToonInstall() {
@@ -5419,10 +5417,10 @@ function v325ToonInstall() {
         const tribute = { 'Toon Mermaid': 0, 'Toon Summoned Skull': 1, 'Blue-Eyes Toon Dragon': 2, 'Toon Dark Magician Girl': 1, 'Manga Ryu-Ran': 2 };
         const others = ['Toon Cannon Soldier', 'Toon Goblin Attack Force', 'Toon Gemini Elf', 'Toon Masked Sorcerer'];
         const names = new Set([...Object.keys(tribute), ...others]), cannon = others[0], goblin = others[1], elf = others[2], sorc = others[3];
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
+        const mark = c => { if (!((names).has(c?.name)))
             return c; c.manual = false; c.playable = true; c.partialGX = false; c.key = 'v325toon'; if (Object.hasOwn(tribute, c.name))
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         const nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, toon = m => { /*v125*/ return v125Dispatch((function* () { return (m && !m.down && ((yield* _m(names, "has", (yield* _c(nm, m)))) || (yield* _c(C, m.id))?.type?.includes('Toon'))); }).call(this)); }, live = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(toon, m)) && (yield* _m(window, "v384Live", m))); }).call(this)); }, main = n => { /*v125*/ return v125Dispatch((function* () { return (!duel.over && duel.turn === n && (yield* _c(mainPhase))); }).call(this)); }, canSac = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(aAny, 'Mask of Restrict')) ? [] : (yield* _m((yield* _c(P, n)).field, "flatMap", (m, i) => { /*v125*/ return v125Dispatch((function* () { return (m && !m.noTribute && (yield* _c(nm, m)) !== 'The Immortal Bushi' ? [{ n, z: 'field', i, id: m.id }] : []); }).call(this)); }))); }).call(this)); };
         let permit = null;
         registerEffect(maxSummonAllowedEffects, hookNames(), function* (n, id) { return (!Object.hasOwn(tribute, (yield* _c(C, id))?.name) || permit === id || window.v3104WaterPermit === id) && (yield [n, id]); });
@@ -5479,19 +5477,19 @@ function v325ToonInstall() {
         registerEffect(destroySTEffects, hookNames("Toon World"), function* (n, i) { let x = (yield* _c(P, n)).st[i], isWorld = (yield* _c(nm, x)) === 'Toon World' && x.down === false; let r = (yield [n, i]); if (isWorld && !(yield* _m((yield* _c(P, n)).st, "includes", x)) && !duel.over)
                 for (let k of [0, 1]) for (let m of (yield* _m((yield* _c(P, k)).field, "slice")))
                         if ((yield* _c(live, m)) && (yield* _m((yield* _c(P, k)).field, "includes", m))) (yield* _c(destroy, k, (yield* _m((yield* _c(P, k)).field, "indexOf", m)))); return r; });
-        const pending = (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length;
-        dbStatus = 'V3.25 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + pending + ' pendentes'; }).call(this)); }
+
+         }).call(this)); }
 v325ToonInstall();
 /* V3.26 — Crystal Beasts, sacred beasts, battle/standby triggers. */
 function v326Install() {
     return v125Dispatch((function* () {
         const ruby = 'Crystal Beast Ruby Carbuncle', peg = 'Crystal Beast Sapphire Pegasus', cat = 'Crystal Beast Amethyst Cat', mammoth = 'Crystal Beast Amber Mammoth', crystals = new Set([ruby, peg, cat, mammoth, "Crystal Beast Topaz Tiger", "Crystal Beast Emerald Tortoise", "Crystal Beast Cobalt Eagle"]), uria = 'Uria, Lord of Searing Flames', hamon = 'Hamon, Lord of Striking Thunder', tower = 'Clock Tower Prison', dread = 'Destiny HERO - Dreadmaster', servant = 'Destiny HERO - Dread Servant', viser = 'Viser Des', brain = 'Brain Crusher', blaze = 'Darkblaze Dragon', hour = 'Hourglass of Courage', speed = 'Speed Warrior', greed = 'Greed Quasar', horus = 'Dark Horus', knight = 'Dark Magician Knight', spells = ['Counter Gem', 'Crystal Abundance', 'Eternal Dread', tower, 'Lightforce Sword', 'Fuh-Rin-Ka-Zan', 'Dark Magic Curtain', 'Triangle Ecstasy Spark', "Knight's Title"], reactive = ['Destiny Signal', 'Byroad Sacrifice', 'Soul Rope', 'Crystal Pair', "Sebek's Blessing", 'Rainbow Path'], names = new Set([...crystals, uria, hamon, dread, servant, viser, brain, blaze, hour, speed, greed, horus, knight, ...spells, ...reactive]);
         const nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, cr = c => c?.name?.startsWith('Crystal Beast '), hero = c => c?.name?.startsWith('Destiny HERO - '), yes = v32Yes, pick = v32Pick, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, space = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).st)) >= 0); }).call(this)); }, main = n => { /*v125*/ return v125Dispatch((function* () { return (!duel.over && duel.turn === n && (yield* _c(mainPhase))); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m((yield* _c(P, n))[z], "flatMap", (v, i) => { /*v125*/ return v125Dispatch((function* () { return (v != null && (yield* _c(f, (yield* _c(C, typeof v === 'object' ? v.id : v)), v)) ? [{ n, z, i, id: typeof v === 'object' ? v.id : v, hidden: z === 'field' || z === 'st' ? !!v.down : false }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, allST = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, 'st')), ...(yield* _c(items, 1, 'st'))]); }).call(this)); }, allField = () => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, 'field')), ...(yield* _c(items, 1, 'field'))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, same = (a, b) => a.n === b.n && a.z === b.z && a.i === b.i, crystalline = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, 'st', (c, x) => { /*v125*/ return v125Dispatch((function* () { return (x.down === false && (yield* _c(cr, c))); }).call(this)); }))); }).call(this)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return (c && (yield* _c(isBody, c)) && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, sources = (n, zs, f) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(zs, "flatMap", z => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, z, f))); }).call(this)); }))); }).call(this)); }, target = (n, msg, o) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(pick, n, msg, o, true))); }).call(this)); };
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(spells, "includes", c.name)) || (yield* _m(reactive, "includes", c.name)) ? 'auto2' : 'v326monster'; if ((yield* _m(spells, "includes", c.name)) || (yield* _m(reactive, "includes", c.name)))
-            c.autoGX = ['v326']; if ((yield* _m([uria, hamon, knight], "includes", c.name)))
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c));
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((spells).includes(c.name)) || ((reactive).includes(c.name)) ? 'auto2' : 'v326monster'; if (((spells).includes(c.name)) || ((reactive).includes(c.name)))
+            c.autoGX = ['v326']; if ((([uria, hamon, knight]).includes(c.name)))
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c));
         function place(n, t) { /*v125*/ return v125Dispatch((function* () { if (!t || !(yield* _c(space, n)) || (yield* _c(obj, t)) !== t.id)
             return false; let p = (yield* _c(P, n)); (yield* _m(p[t.z], "splice", t.i, 1)); p.st[(yield* _c(free, p.st))] = { id: t.id, down: false, round: duel.round, crystal: true }; if (t.z === 'deck')
             p.deck = (yield* _c(shuffle, p.deck)); (window.v3108CrystalEvent == null ? undefined : (yield* v125Call([window.v3108CrystalEvent, window, "v3108CrystalEvent"], []))); (yield* _c(log, (yield* _c(C, t.id)).name + ' torna-se Magia Contínua.')); return true; }).call(this)); }
@@ -5755,7 +5753,7 @@ function v326Install() {
         registerEffect(detailEffects, hookNames(), function* () { let s = (yield []); if (duel && selected?.loc === 'st') {
                 let x = (yield* _c(P, 0)).st[selected.i]; if ((yield* _c(nm, x)) === tower) s += '<p>Marcadores de relógio: ' + (x.v326Clock || 0) + '</p>';
             } return s; });
-        dbStatus = 'V3.26 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length + ' pendentes';
+        
     }).call(this)); }
 v326Install();
 /* V3.27 - Volcanic, Cyber Dragon and attack-response cards. */
@@ -5765,11 +5763,11 @@ function v327Install() {
         const direct = [blaze, tri, photon, reflect, 'Abyssal Designator', "Pikeru's Second Sight"], reactive = ['Chaos Burst', 'Justi-Break', 'Froggy Forcefield', 'Kid Guard', 'Damage Condenser', "Magician's Circle", 'Dimension Wall', 'Thunder of Ruler', 'Jam Defender'];
         const monsters = [scatter, doom, laser, barrier, lava, sand, zerato, saturn, simorgh, tongue, sangan, witch, griggle], names = new Set([...direct, ...reactive, ...monsters]);
         const nm = x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, x?.id))?.name); }).call(this)); }, main = n => { /*v125*/ return v125Dispatch((function* () { return (!duel.over && duel.turn === n && (yield* _c(mainPhase))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); }, yes = v32Yes, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, title, o, optional = true) { return ((yield* _c(v32Pick, n, title, o, optional))); }).apply(this, v125Args)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* _m((yield* _c(P, n))[z], "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && (yield* _c(f, (yield* _c(C, typeof x === 'object' ? x.id : x)), x)) ? [{ n, z, i, id: typeof x === 'object' ? x.id : x, hidden: (z === 'field' || z === 'st') && !!x.down }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, faces = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, x) => { /*v125*/ return v125Dispatch((function* () { return (!x.down && (yield* _c(f, c, x))); }).call(this)); }))); }).apply(this, v125Args)); }, st = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'st', (c, x) => { /*v125*/ return v125Dispatch((function* () { return (x.down === false && (yield* _c(f, c, x))); }).call(this)); }))); }).apply(this, v125Args)); }, same = (a, b) => a.n === b.n && a.z === b.z && a.i === b.i, sac = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(aAny, 'Mask of Restrict')) ? [] : (yield* _c(items, n, 'field', (c, x) => { /*v125*/ return v125Dispatch((function* () { return (!x.noTribute && (yield* _c(f, c, x))); }).call(this)); }))); }).apply(this, v125Args)); }, legal = (n, c) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(isBody, c)) && !c.restricted && (yield* _c(maxSummonAllowed, n, c.id))); }).call(this)); }, sources = (n, zs, f) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m(zs, "flatMap", z => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(items, n, z, f))); }).call(this)); }))); }).call(this)); }, normal = c => c.type === 'Normal Monster' || c.type === 'Normal Tuner Monster';
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!(yield* _m(names, "has", c?.name)))
-            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = (yield* _m(monsters, "includes", c.name)) ? 'v327monster' : 'auto2'; if (!(yield* _m(monsters, "includes", c.name)))
-            c.autoGX = ['v327']; if ((yield* _m([doom, lava, laser, barrier], "includes", c.name)))
-            c.restricted = true; return c; }).call(this)); };
-        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (yield* _c(mark, c)); let permit = null;
+        const mark = c => { if (!((names).has(c?.name)))
+            return c; c.manual = false; c.playable = true; c.partialGX = true; c.key = ((monsters).includes(c.name)) ? 'v327monster' : 'auto2'; if (!((monsters).includes(c.name)))
+            c.autoGX = ['v327']; if ((([doom, lava, laser, barrier]).includes(c.name)))
+            c.restricted = true; return c; };
+        (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); })); for (let c of cards.values()) (mark(c)); let permit = null;
         registerEffect(maxSummonAllowedEffects, hookNames(), function* (n, id) { return (!((yield* _m([doom, lava, laser, barrier], "includes", (yield* _c(C, id))?.name))) || permit === id || window.v3129RevivalPermit === id) && (yield* _c(C, id))?.name !== simorgh && (yield [n, id]); });
         function permitted(n, id) { /*v125*/ return v125Dispatch((function* () { let old = permit; permit = id; try { return (yield* _c(maxSummonAllowed, n, id)); }
         finally {
@@ -5982,7 +5980,7 @@ function v327Install() {
         registerEffect(aiTurnEffects, hookNames(), function* () { if (duel && !duel.over && duel.turn === 1 && (yield* _c(mainPhase)))
                 for (let i = 0; i < 5 && !duel.over; i++) if ((yield* _m([blaze, tri], "includes", (yield* _c(nm, (yield* _c(P, 1)).st[i])))) && (yield* _c(v34STCan, 1, i)))
                         (yield* _c(v34STUse, 1, i)); return (yield []); });
-        dbStatus = 'V3.27 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length + ' pendentes';
+        
     }).call(this)); }
 v327Install();
 // V3.28: explicit multi-card cost/target selection. No catalog-only promotions.
@@ -6018,13 +6016,13 @@ function v328Install() {
             'Malice Dispersion': { cost: ['hand', any, 1, 1, 'grave'], wipeTrap: true },
             [penalty]: { penalty: true, partial: true }, [self]: { self: true }, [oath]: { continuous: true }, [shadow]: { continuous: true }, [crusher]: { continuous: true, partial: true } };
         const own = (o, k) => Object.hasOwn(o, k), nm = m => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, m?.id))?.name); }).call(this)); }, main = n => { /*v125*/ return v125Dispatch((function* () { return (duel.turn === n && (yield* _c(mainPhase)) && !duel.over); }).call(this)); }, idAt = (n, z, i) => { /*v125*/ return v125Dispatch((function* () { return (z === 'field' || z === 'st' ? (yield* _c(P, n))[z][i]?.id : (yield* _c(P, n))[z][i]); }).call(this)); }, opts = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f, exclude = -1) { return ((yield* _m(((yield* _c(P, n))[z] || []), "flatMap", (x, i) => { /*v125*/ return v125Dispatch((function* () { return (x != null && i !== exclude && (yield* _c(C, (yield* _c(idAt, n, z, i)))) && (yield* _c(f, (yield* _c(C, (yield* _c(idAt, n, z, i)))), x)) ? [{ n, z, i, id: (yield* _c(idAt, n, z, i)) }] : []); }).call(this)); }))); }).apply(this, v125Args)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i && (!b.id || a.id === b.id), pick = v32Pick;
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if (!c)
-            return c; let d = defs[c.name]; if (d && (yield* _c(own, defs, c.name))) {
+        const mark = c => { if (!c)
+            return c; let d = defs[c.name]; if (d && (own(defs, c.name))) {
             c.manual = false; c.playable = true; c.key = 'auto2'; c.autoGX = ['v328']; c.partialGX = !!d.partial;
         } if (c.name === blast) {
             c.manual = false; c.playable = true; c.key = 'v328monster'; c.partialGX = true;
-        } return c; }).call(this)); }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
-        for (let c of cards.values()) (yield* _c(mark, c));
+        } return c; }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
+        for (let c of cards.values()) (mark(c));
         const available = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, rule, exclude = -1) { return (rule ? (yield* _c(opts, n, rule[0], rule[1], exclude)) : []); }).apply(this, v125Args)); };
         const canBase = (n, c, loc, i) => { /*v125*/ return v125Dispatch((function* () { let p = (yield* _c(P, n)); if (duel.over || !c || (yield* _c(idAt, n, loc, i)) !== c.id || p.plusNoST === duel.round)
             return false; if (c.kind === 'trap')
@@ -6139,7 +6137,7 @@ function v328Install() {
                     let cn = (yield* _c(nm, (yield* _c(P, 1)).st[i])); if ((yield* _m([oath], "includes", cn)) && (yield* _c(v34STCan, 1, i))) (yield* _c(v34STUse, 1, i));
                 } return (yield []); });
         // Standby trigger: sacrifice is optional, both targets must be distinct and valid.
-        dbStatus = 'V3.28 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length + ' pendentes';
+        
     }).call(this)); }
 v328Install();
 // V3.29 — validated selections, continuous ignition, and linked resurrection.
@@ -6150,11 +6148,11 @@ function v329Install() {
         const spells = new Set([...full, bond, skull, soul, glory, ring, punch]), mons = new Set([dad, water, harpie, queen, blocker, h4, h6]), restricted = new Set([dad, water]);
         const nm = x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, x?.id))?.name); }).call(this)); }, body = c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(isBody, c))); }).call(this)); }, dark = c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(body, c)) && c.attribute === 'DARK'); }).call(this)); }, normal = c => c.type === 'Normal Monster', main = n => { /*v125*/ return v125Dispatch((function* () { return (!duel.over && duel.turn === n && (yield* _c(mainPhase))); }).call(this)); }, room = n => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(free, (yield* _c(P, n)).field)) >= 0); }).call(this)); };
         const items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { let id = typeof x === 'object' ? x?.id : x, c = (yield* _c(C, id)); return c && (yield* v125Call([f, undefined], [(window.v372View == null ? undefined : (yield* v125Call([window.v372View, window, "v372View"], [c, z, x]))) ?? c, x])) ? [{ n, z, i, id, hidden: !!x?.down }] : []; }).call(this)); }]))); }).apply(this, v125Args)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, face = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, x) => { /*v125*/ return v125Dispatch((function* () { return (!x.down && (yield* _c(f, c, x))); }).call(this)); }))); }).apply(this, v125Args)); }, all = (z, f) => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, z, f)), ...(yield* _c(items, 1, z, f))]); }).call(this)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, pick = (n, title, o) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(v32Pick, n, title, o, true))); }).call(this)); }, yes = v32Yes;
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if ((yield* _m(spells, "has", c?.name)) || (yield* _m(mons, "has", c?.name))) {
-            c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "includes", c.name)); c.key = (yield* _m(spells, "has", c.name)) ? 'auto2' : 'v329monster'; if ((yield* _m(spells, "has", c.name))) c.autoGX = ['v329'];
-            if ((yield* _m(restricted, "has", c.name))) c.restricted = true;
-        } return c; }).call(this)); }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
-        for (let c of cards.values()) (yield* _c(mark, c)); let permit = null;
+        const mark = c => { if (((spells).has(c?.name)) || ((mons).has(c?.name))) {
+            c.manual = false; c.playable = true; c.partialGX = !((full).includes(c.name)); c.key = ((spells).has(c.name)) ? 'auto2' : 'v329monster'; if (((spells).has(c.name))) c.autoGX = ['v329'];
+            if (((restricted).has(c.name))) c.restricted = true;
+        } return c; }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
+        for (let c of cards.values()) (mark(c)); let permit = null;
         registerEffect(maxSummonAllowedEffects, hookNames(), function* (n, id) { return (!(yield* _m(restricted, "has", (yield* _c(C, id))?.name)) || permit === id || window.v3104WaterPermit === id) && (yield [n, id]); });
         function legal(...v125Args) { /*v125*/ return v125DispatchFactory(() => (function* (n, id, force = false) { let old = permit; if (force)
             permit = id; try { return (yield* _c(maxSummonAllowed, n, id)); }
@@ -6374,7 +6372,7 @@ function v329Install() {
                 for (let x of (yield* _m((yield* _c(P, n)).st, "slice"))) if ((yield* _c(nm, x)) === glory && !x.down && !(yield* _c(aTrapNegated, (yield* _c(C, x.id)))) && (yield* _c(uidExists, x.linkUid)))
                         (yield* v125Call([window.v323Mill, window], [n, 2, glory, false]));
             } return (yield [n]); }]));
-        dbStatus = 'V3.29 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length + ' pendentes';
+        
     }).call(this)); }
 v329Install();
 // V3.30 — selected costs, field sequences, and triggered responses.
@@ -6385,12 +6383,12 @@ function v330Install() {
         const costs = { 'Dark Core': ['banish', 'face'], 'Raigeki Break': ['destroy', 'any'], 'Tribute to the Doomed': ['destroy', 'field'], 'Back to Square One': ['top', 'field'], 'Rising Energy': ['boost', 'face'] };
         const full = new Set([...Object.keys(recover), ...Object.keys(costs)]), names = new Set([...full, board, ...msgs, first, ...sarc, seven, reg, mask, ret, lucky, hero, inferno]);
         const nm = x => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(C, x?.id))?.name); }).call(this)); }, main = n => { /*v125*/ return v125Dispatch((function* () { return (!duel.over && duel.turn === n && (yield* _c(mainPhase))); }).call(this)); }, items = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, z, f = () => true) { return ((yield* v125Call(v125Member(((yield* _c(P, n))[z] || []), "flatMap"), [(x, i) => { /*v125*/ return v125Dispatch((function* () { let id = typeof x === 'object' ? x?.id : x, c = (yield* _c(C, id)); return c && (yield* v125Call([f, undefined], [(window.v372View == null ? undefined : (yield* v125Call([window.v372View, window, "v372View"], [c, z, x]))) ?? c, x])) ? [{ n, z, i, id, hidden: !!x?.down }] : []; }).call(this)); }]))); }).apply(this, v125Args)); }, all = (z, f) => { /*v125*/ return v125Dispatch((function* () { return ([...(yield* _c(items, 0, z, f)), ...(yield* _c(items, 1, z, f))]); }).call(this)); }, obj = t => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(P, t.n))[t.z][t.i]); }).call(this)); }, pick = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, s, o, optional = true) { return ((yield* _c(v32Pick, n, s, o, optional))); }).apply(this, v125Args)); }, same = (a, b) => a && b && a.n === b.n && a.z === b.z && a.i === b.i, face = (...v125Args) => { /*v125*/ return v125DispatchFactory(() => (function* (n, f = () => true) { return ((yield* _c(items, n, 'field', (c, m) => { /*v125*/ return v125Dispatch((function* () { return (!m.down && (yield* _c(f, c, m))); }).call(this)); }))); }).apply(this, v125Args)); }, findId = s => { /*v125*/ return v125Dispatch((function* () { return ((yield* _m([...cards.values()], "find", c => c.name === s))?.id); }).call(this)); };
-        const mark = c => { /*v125*/ return v125Dispatch((function* () { if ((yield* _m(names, "has", c?.name))) {
-            c.key = 'auto2'; c.autoGX = ['v330']; c.manual = false; c.playable = true; c.partialGX = !(yield* _m(full, "has", c.name));
+        const mark = c => { if (((names).has(c?.name))) {
+            c.key = 'auto2'; c.autoGX = ['v330']; c.manual = false; c.playable = true; c.partialGX = !((full).has(c.name));
         } if (c?.name === pharaoh) {
             c.key = 'v330monster'; c.manual = false; c.playable = true; c.partialGX = true; c.restricted = true;
-        } return c; }).call(this)); }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
-        for (let c of cards.values()) (yield* _c(mark, c));
+        } return c; }; (yield* _c(registerNormalizer, previousCard => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(mark, previousCard))); }).call(this)); }));
+        for (let c of cards.values()) (mark(c));
         const legal = (n, id) => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(maxSummonAllowed, n, id)) && (yield* _c(C, id))?.kind === 'monster' && !(yield* _c(C, id))?.restricted); }).call(this)); };
         let permit = false;
         registerEffect(maxSummonAllowedEffects, hookNames(), function* (n, id) { return ((yield* _c(C, id))?.name !== pharaoh || permit) && (yield [n, id]); });
@@ -6541,7 +6539,7 @@ function v330Install() {
                 (yield* _c(reconcile)); if (!duel.over) (yield* _c(advance, 1 - n, 'v330Board', msgs, board)); if (!duel.over) (yield* _c(advance, 1 - n, 'v330Sarc', sarc, first));
             } if (!duel.over)
                 return (yield [n]); });
-        dbStatus = 'V3.30 · ' + (yield* _m(cards.size, "toLocaleString", 'pt-BR')) + ' cartas · ' + (yield* _m([...cards.values()], "filter", c => { /*v125*/ return v125Dispatch((function* () { return ((yield* _c(nextStatus, c)) === 'pending'); }).call(this)); })).length + ' pendentes';
+        
     }).call(this)); }
 v330Install();
 // V3.31 — reusable operations; explicitly reviewed per-card recipes, not text inference.
