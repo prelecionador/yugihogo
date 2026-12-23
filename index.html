@@ -87,5 +87,21 @@
     >
 
 
+    <script>
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey ||
+                event.metaKey || event.shiftKey || event.target.isContentEditable ||
+                event.target.closest('input, textarea, select')) return;
+
+            const step = event.key === 'ArrowRight' ? 1 : -1;
+            const button = document.querySelector(`#app .builder button[onclick="setPage(${step})"]`);
+            if (!button || button.disabled || !button.getClientRects().length) return;
+            if (document.querySelector('#modalRoot > *, #v125DialogRoot > *, dialog[open]')) return;
+
+            event.preventDefault();
+            button.click();
+        });
+    </script>
 </body>
 </html>
